@@ -8,6 +8,7 @@ import { GoogleMigrationPanel } from "@/components/GoogleMigrationPanel";
 import { IdentityPanel } from "@/components/IdentityPanel";
 import { ReferencePanel } from "@/components/ReferencePanel";
 import { DATA_ROOT } from "@/lib/paths";
+import { EventDiscoveryPanel } from "@/components/events/EventDiscoveryPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export default function SettingsPage() {
 
       <div className="settings-body">
         <IdentityPanel />
+        <EventDiscoveryPanel />
 
         <div className="settings-block">
           <h2>Personal data</h2>

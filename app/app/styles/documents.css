@@ -1,5 +1,42 @@
 /* Docs tab: written documents, list on the left, one open on the right. */
 
+.drive-library {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.drive-library-tabs {
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+  padding: 8px 18px;
+}
+
+.drive-library-tabs button {
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 12px;
+}
+
+.drive-library-tabs button[aria-selected="true"] {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.drive-library-content {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 .docs-page {
   display: flex;
   height: 100%;
@@ -22,6 +59,13 @@
   font-weight: 670;
   letter-spacing: -0.03em;
   margin: 0;
+}
+
+.docs-sidebar-head p {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.45;
+  margin: 5px 0 0;
 }
 
 .docs-sidebar .add-card-button {
@@ -148,6 +192,74 @@
   font-size: 11px;
   font-weight: 700;
   padding: 6px 11px;
+}
+
+.docs-document-actions a {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 11px;
+  text-decoration: none;
+}
+
+.docs-document-actions a:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.files-upload-input {
+  display: none;
+}
+
+.files-error {
+  background: color-mix(in srgb, var(--danger) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  border-radius: 7px;
+  color: var(--danger);
+  font-size: 11px;
+  line-height: 1.45;
+  margin: 0;
+  padding: 9px 10px;
+}
+
+.files-empty-list,
+.files-source,
+.files-mode-note {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.files-mode-note {
+  margin: 0;
+}
+
+.files-source {
+  margin: -7px 0 18px;
+  overflow-wrap: anywhere;
+}
+
+.files-source a {
+  color: var(--accent);
+}
+
+.files-preview {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 0;
+  max-height: min(65vh, 760px);
+  overflow: auto;
+  padding: 16px;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .docs-document-actions button:hover:not(:disabled) {

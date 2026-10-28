@@ -59,8 +59,28 @@ test("local page and artifact requests expose the private file writer", () => {
   );
 });
 
+test("Drive file intents expose durable file tools", () => {
+  const categories = planChatTools("Download that PDF and save it to my Google Drive.");
+  assert.ok(categories.has("files"));
+  const names = toolNamesForCategories(categories);
+  assert.ok(names.has("download_file_to_drive"));
+  assert.ok(names.has("save_drive_file"));
+  assert.ok(names.has("save_attachment_to_drive"));
+  assert.ok(names.has("list_drive_files"));
+  assert.ok(names.has("read_drive_file"));
+  assert.equal(chatProgressMessage(planChatTools("List my Drive files.")), "Got it — I’ll handle that through your Drive file library.");
+});
+
+test("manual retrieval exposes both web search and reference ingestion", () => {
+  const categories = planChatTools("Find and download the official manual for this synth.");
+  assert.ok(categories.has("reference"));
+  assert.ok(categories.has("web"));
+  assert.ok(toolNamesForCategories(categories).has("download_reference_manual"));
+});
+
 test("the capability broker accepts only known categories", () => {
   assert.equal(parseCapabilityCategory("reference"), "reference");
   assert.equal(parseCapabilityCategory("web"), "web");
+  assert.equal(parseCapabilityCategory("files"), "files");
   assert.equal(parseCapabilityCategory("everything"), null);
 });

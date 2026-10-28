@@ -266,6 +266,16 @@
   color: var(--accent);
 }
 
+.chat-markdown .katex {
+  font-size: 1em;
+}
+
+.chat-markdown .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+}
+
 @media (max-width: 620px) {
   .talk-page {
     padding: 0 16px;
@@ -329,4 +339,3 @@
 .setup-panel-error {
   color: #f0b3b3;
 }
-

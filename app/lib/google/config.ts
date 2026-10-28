@@ -19,16 +19,23 @@ export const GOOGLE_SCOPES = {
   driveFile: "https://www.googleapis.com/auth/drive.file",
   gmailCompose: "https://www.googleapis.com/auth/gmail.compose",
   contacts: "https://www.googleapis.com/auth/contacts",
+  calendarCreated: "https://www.googleapis.com/auth/calendar.app.created",
+  calendarEvents: "https://www.googleapis.com/auth/calendar.events",
+  calendarList: "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+  gmailSend: "https://www.googleapis.com/auth/gmail.send",
 } as const;
 
-export type GoogleService = "drive" | "gmail" | "contacts";
+export type GoogleService = "drive" | "gmail" | "contacts" | "calendar" | "digest";
 
 export const GOOGLE_SERVICES: readonly GoogleService[] = ["drive", "gmail", "contacts"];
+const OPTIONAL_GOOGLE_SERVICES: readonly GoogleService[] = ["calendar", "digest"];
 
 export const GOOGLE_SERVICE_SCOPES: Record<GoogleService, readonly string[]> = {
   drive: [GOOGLE_SCOPES.driveFile],
   gmail: [GOOGLE_SCOPES.gmailCompose],
   contacts: [GOOGLE_SCOPES.contacts],
+  calendar: [GOOGLE_SCOPES.calendarCreated, GOOGLE_SCOPES.calendarEvents, GOOGLE_SCOPES.calendarList],
+  digest: [GOOGLE_SCOPES.gmailSend],
 };
 
 export const GOOGLE_OAUTH_CLIENT_PATH = dataPath("google", "oauth-client.json");
@@ -244,7 +251,7 @@ export function parseGoogleServices(value: string | null | undefined): GoogleSer
     .split(",")
     .map((item) => item.trim().toLowerCase())
     .filter(Boolean);
-  const unknown = requested.filter((item) => !(GOOGLE_SERVICES as readonly string[]).includes(item));
+  const unknown = requested.filter((item) => ![...GOOGLE_SERVICES, ...OPTIONAL_GOOGLE_SERVICES].includes(item as GoogleService));
   if (unknown.length) throw new Error(`Unknown Google service: ${unknown.join(", ")}.`);
   return Array.from(new Set(requested)) as GoogleService[];
 }

@@ -44,6 +44,7 @@ sign in, and refresh Settings. You can also choose another available host.
 Drive contains one dedicated Studio Assistant folder with:
 
 - native Google Docs created by the assistant;
+- durable files created, uploaded, or downloaded by the assistant when Advanced direct Google is selected;
 - one managed Google Sheet whose **Contacts** tab is the identity and outreach
   source of truth;
 - a **History** tab in that Sheet for correspondence and workflow history.
@@ -51,9 +52,24 @@ Drive contains one dedicated Studio Assistant folder with:
 Gmail contains drafts created for review. Gmail is independent of Drive: Docs,
 contacts, and migration continue to work when Gmail is not connected.
 
-The app manages only its dedicated Drive folder. The Docs tab lists managed
-files, previews their contents, and opens the original Google Doc for editing
-or sharing.
+The app manages only its dedicated Drive folder. The Library tab lists managed
+documents and files, previews supported contents, and opens the original in
+Google Drive for editing or sharing.
+
+### Arbitrary files and connector limits
+
+The Codex and Claude Code connector surfaces used by recommended mode do not
+currently provide Studio Assistant with a dependable raw-byte upload/download
+contract. They can still list and open non-native files already visible in the
+managed folder, but creating, downloading, promoting, or reading arbitrary
+file bytes requires **Direct Google (advanced)**. That path uses the same
+restricted `drive.file` scope already used for app-created documents; it does
+not grant broad access to unrelated Drive files.
+
+Internet downloads accept only public HTTPS URLs, revalidate every redirect,
+reject private and local network destinations, refuse executable/installer
+filenames, and stop at 25 MB. Saved downloads carry the final source URL and a
+SHA-256 checksum in their Drive metadata.
 
 ## Existing local data
 
@@ -97,7 +113,7 @@ section.
 `drive.file` limits direct mode to files created by or explicitly opened with
 this OAuth application. `gmail.compose` is broad enough to authorize sending,
 but Studio Assistant's direct integration calls draft creation only and has no
-send route or tool.
+general send route or conversation tool. Separately authorized [event discovery](event-discovery.md) can send only its weekly digest to the connected account itself.
 
 Advanced direct mode retains the earlier Google Contacts architecture: Google
 Contacts is canonical for identity, while the managed Sheet holds outreach
@@ -121,3 +137,12 @@ Direct-mode references:
 - [Google Sheets scopes](https://developers.google.com/workspace/sheets/api/scopes)
 - [People API contacts](https://developers.google.com/people/v1/contacts)
 - [Gmail API scopes](https://developers.google.com/workspace/gmail/api/auth/scopes)
+
+## Automatic event calendars and weekly email
+
+The optional [Event discovery](event-discovery.md) feature uses a direct offline
+Google authorization for Calendar suggestions and self-addressed weekly digests.
+Configure its OAuth client from **Set up Google for background events** without
+changing your normal connector host. Enable the Calendar and Gmail APIs, then
+connect from the Event discovery panel. These permissions are requested only
+by that feature, and do not add an email-send tool to the conversation.

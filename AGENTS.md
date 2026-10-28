@@ -79,14 +79,18 @@ Knowledge is physically stored under the external student-data root (macOS defau
 
 **Memory is mine, documents are the artist's.** A memory note is my own continuity and the artist never opens it. Anything they will want to read later goes in a document. See below.
 
-## Documents (the Docs tab)
+## Documents (the Library tab)
 
-**Written output lives as native Google Docs in the app's dedicated Drive folder**, listed by the Docs tab (`/docs`, port 3017). A list of people to contact, research findings, a plan, options worked out in conversation, notes off a call: these are documents, not memory notes. Saying "I'll remember that" about a list is a failure; save it and say the title.
+**Written output lives as native Google Docs in the app's dedicated Drive folder**, listed by the Library tab (`/docs`, port 3017). A list of people to contact, research findings, a plan, options worked out in conversation, notes off a call: these are documents, not memory notes. Saying "I'll remember that" about a list is a failure; save it and say the title.
 
 - **Tools** (voice and text alike): `write_document` (create, or update by document ID, with `mode: append` to add to a list), `list_documents`, `read_document`. These tools use the connected Google account; local-file search does not search Drive.
-- **The Docs tab is a library and preview.** It lists the managed Google Docs, previews their contents, and opens the selected file in Google Docs for editing and sharing.
+- **The Docs section of the Library tab is a library and preview.** It lists the managed Google Docs, previews their contents, and opens the selected file in Google Docs for editing and sharing.
 - **Deep research reports land here too.** A finished `start_deep_research` run creates a cited Google Doc, so it shows up in the tab like anything else. The jobs file stays local in `research/`.
 - **Google owns document history and collaboration.** Do not build a second local revision system. Legacy markdown files in `documents/` can be imported once from Settings and remain untouched as a backup.
+
+## Files (the Library tab)
+
+File-shaped output and retrieved assets can be saved in the managed Google Drive folder. Use `save_drive_file` for generated text, CSV, HTML, JSON, Markdown, or SVG; `download_file_to_drive` for one direct public HTTPS URL; `save_attachment_to_drive` for a recent Talk upload; and `list_drive_files` followed by `read_drive_file` for later retrieval. Web search finds information and URLs but does not itself save bytes. Never claim a file was saved without a successful Drive tool result. Arbitrary byte transfer requires Advanced direct Google because normal connector hosts do not expose raw file bytes.
 
 ## The Board (task management)
 
@@ -129,8 +133,8 @@ Writing music and holding a conversation are different jobs, so they run on diff
 
 The external data root's `reference/` folder holds full manuals — sample libraries, plugins, hardware — as PDF, docx, text, or markdown. Everything stays local to the student's machine: no hosted index, no service.
 
-- **Mechanics** (`app/lib/reference.ts`): text is extracted lazily to `reference/.cache/` (pdf-parse / mammoth, keyed by mtime+size), split into sections on markdown headings or the ALL-CAPS headings PDFs leave behind, and searched by scored term matching. `search_reference` returns scored sections; `read_reference` returns one section with its neighbours. Deliberately not a vector store: at shelf scale, section search answers "where does the manual talk about X".
-- **Prompt policy** (in `RETRIEVAL_POLICY`): technical questions about software/gear check the shelf first, fall back to web search preferring official documentation, and always say where the answer came from. Retrieved documentation beats general knowledge.
+- **Mechanics** (`app/lib/reference.ts`): `download_reference_manual` retrieves an official public HTTPS manual into the shelf, records provenance and a SHA-256 checksum in the private `.sources/` directory, deduplicates identical bytes, and verifies extraction immediately. Text is also extracted lazily to `reference/.cache/` (pdf-parse / mammoth, keyed by mtime+size), split into sections on markdown headings or the ALL-CAPS headings PDFs leave behind, and searched by scored term matching. `search_reference` returns scored sections; `read_reference` returns one section with its neighbours. Deliberately not a vector store: at shelf scale, section search answers "where does the manual talk about X".
+- **Prompt policy** (in `RETRIEVAL_POLICY`): technical questions about software/gear check the shelf first, fall back to web search preferring official documentation, and always say where the answer came from. When asked to find or keep a manual, locate the manufacturer's official file and ingest it into the shelf; Drive is an optional backup, not the searchable source. Retrieved documentation beats general knowledge.
 - **The session briefing lists what is shelved**, and the Settings tab shows a shelf line so the artist knows where files go.
 - **`reference/` vs `instruments/`:** the shelf holds whole manuals searched on demand; `instruments/` holds short distilled articulation docs injected verbatim into the composer prompt. Good workflow: shelve the manual, then have the assistant write the `instruments/` doc from it.
 

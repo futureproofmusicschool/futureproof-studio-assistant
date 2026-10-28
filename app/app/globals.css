@@ -3,6 +3,7 @@
 @import "./styles/conversation.css";
 @import "./styles/settings.css";
 @import "./styles/documents.css";
+@import "./styles/events.css";
 
 .pod-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
 .pod-controls label { display: flex; flex-direction: column; gap: 6px; }

@@ -1,7 +1,9 @@
 import { extractPdf } from "./pdf-text";
+import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { dataPath } from "@/lib/paths";
+import { downloadPublicFile, sanitizeInternetFilename, type DownloadedFile } from "@/lib/safe-download";
 
 /**
  * The reference shelf holds full manuals (PDF, docx, text,
@@ -17,6 +19,7 @@ import { dataPath } from "@/lib/paths";
 
 const REFERENCE_DIR = dataPath("reference");
 const CACHE_DIR = path.join(REFERENCE_DIR, ".cache");
+const SOURCE_DIR = path.join(REFERENCE_DIR, ".sources");
 
 const EXTRACTABLE = new Set([".pdf", ".docx"]);
 const PLAIN_TEXT = new Set([".md", ".txt"]);
@@ -34,6 +37,16 @@ export type ReferenceHit = {
   heading: string;
   snippet: string;
   score: number;
+};
+
+export type ShelvedReference = {
+  doc: string;
+  bytes: number;
+  sha256: string;
+  sourceUrl: string;
+  searchable: boolean;
+  duplicate: boolean;
+  warning?: string;
 };
 
 // ---------------------------------------------------------------------------
@@ -79,7 +92,7 @@ function resolveDoc(requested: string): string {
 // Extraction (lazy, cached by mtime+size)
 // ---------------------------------------------------------------------------
 
-async function extractText(absolute: string): Promise<string> {
+async function extractText(absolute: string, cacheDirectory = CACHE_DIR): Promise<string> {
   const ext = path.extname(absolute).toLowerCase();
   const stat = fs.statSync(absolute);
   if (stat.size > MAX_DOC_BYTES) {
@@ -88,7 +101,7 @@ async function extractText(absolute: string): Promise<string> {
 
   if (PLAIN_TEXT.has(ext)) return fs.promises.readFile(absolute, "utf8");
 
-  const cachePath = path.join(CACHE_DIR, `${path.basename(absolute)}.${stat.mtimeMs}-${stat.size}.txt`);
+  const cachePath = path.join(cacheDirectory, `${path.basename(absolute)}.${stat.mtimeMs}-${stat.size}.txt`);
   if (fs.existsSync(cachePath)) return fs.promises.readFile(cachePath, "utf8");
 
   let text: string;
@@ -106,13 +119,159 @@ async function extractText(absolute: string): Promise<string> {
     );
   }
 
-  fs.mkdirSync(CACHE_DIR, { recursive: true });
+  fs.mkdirSync(cacheDirectory, { recursive: true });
   // Drop stale cache entries for the same document before writing the new one.
-  for (const entry of fs.readdirSync(CACHE_DIR)) {
-    if (entry.startsWith(`${path.basename(absolute)}.`)) fs.rmSync(path.join(CACHE_DIR, entry), { force: true });
+  for (const entry of fs.readdirSync(cacheDirectory)) {
+    if (entry.startsWith(`${path.basename(absolute)}.`)) fs.rmSync(path.join(cacheDirectory, entry), { force: true });
   }
   fs.writeFileSync(cachePath, text, "utf8");
   return text;
+}
+
+// ---------------------------------------------------------------------------
+// Manual ingestion
+// ---------------------------------------------------------------------------
+
+function digest(bytes: Uint8Array) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+function extensionForMime(mimeType: string) {
+  const extensions: Record<string, string> = {
+    "application/pdf": ".pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+    "text/markdown": ".md",
+    "text/plain": ".txt",
+  };
+  return extensions[mimeType] ?? null;
+}
+
+function manualFilename(downloaded: DownloadedFile) {
+  let name = sanitizeInternetFilename(downloaded.filename);
+  let extension = path.extname(name).toLowerCase();
+  if (!EXTRACTABLE.has(extension) && !PLAIN_TEXT.has(extension)) {
+    const inferred = extensionForMime(downloaded.mimeType);
+    if (!inferred) {
+      throw new Error("Reference manuals must be PDF, DOCX, Markdown, or plain text.");
+    }
+    name = `${name}${inferred}`;
+    extension = inferred;
+  }
+  return { name, extension };
+}
+
+function ensurePrivateDirectory(directory: string) {
+  if (fs.existsSync(directory)) {
+    const stat = fs.lstatSync(directory);
+    if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error("The reference shelf is not a safe directory.");
+    return;
+  }
+  fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
+}
+
+function writePrivateAtomic(target: string, bytes: Uint8Array | string) {
+  const temporary = path.join(path.dirname(target), `.${path.basename(target)}.${randomUUID()}.tmp`);
+  try {
+    fs.writeFileSync(temporary, bytes, { flag: "wx", mode: 0o600 });
+    fs.renameSync(temporary, target);
+  } finally {
+    if (fs.existsSync(temporary)) fs.rmSync(temporary, { force: true });
+  }
+}
+
+function uniqueManualName(referenceDirectory: string, requested: string) {
+  if (!fs.existsSync(path.join(referenceDirectory, requested))) return requested;
+  const extension = path.extname(requested);
+  const stem = requested.slice(0, -extension.length);
+  for (let index = 2; index < 10_000; index += 1) {
+    const candidate = `${stem}-${index}${extension}`;
+    if (!fs.existsSync(path.join(referenceDirectory, candidate))) return candidate;
+  }
+  throw new Error("Could not choose an unused filename for that manual.");
+}
+
+export async function shelveReferenceManual(
+  downloaded: DownloadedFile,
+  referenceDirectory = REFERENCE_DIR,
+): Promise<ShelvedReference> {
+  const { name } = manualFilename(downloaded);
+  if (!downloaded.bytes.length) throw new Error("The downloaded manual is empty.");
+  if (downloaded.bytes.byteLength > MAX_DOC_BYTES) {
+    throw new Error(`${name} is over ${MAX_DOC_BYTES / 1024 / 1024}MB; split it before shelving.`);
+  }
+  ensurePrivateDirectory(referenceDirectory);
+  const checksum = digest(downloaded.bytes);
+  for (const entry of fs.readdirSync(referenceDirectory, { withFileTypes: true })) {
+    if (!entry.isFile() || !isReferenceFile(entry.name)) continue;
+    const existing = path.join(referenceDirectory, entry.name);
+    if (digest(fs.readFileSync(existing)) !== checksum) continue;
+    try {
+      await extractText(existing, path.join(referenceDirectory, ".cache"));
+      return {
+        doc: entry.name,
+        bytes: downloaded.bytes.byteLength,
+        sha256: checksum,
+        sourceUrl: downloaded.finalUrl,
+        searchable: true,
+        duplicate: true,
+      };
+    } catch (error) {
+      return {
+        doc: entry.name,
+        bytes: downloaded.bytes.byteLength,
+        sha256: checksum,
+        sourceUrl: downloaded.finalUrl,
+        searchable: false,
+        duplicate: true,
+        warning: error instanceof Error ? error.message : "The manual could not be indexed.",
+      };
+    }
+  }
+
+  const finalName = uniqueManualName(referenceDirectory, name);
+  const target = path.join(referenceDirectory, finalName);
+  writePrivateAtomic(target, downloaded.bytes);
+  const sourceDirectory = path.join(referenceDirectory, ".sources");
+  ensurePrivateDirectory(sourceDirectory);
+  writePrivateAtomic(
+    path.join(sourceDirectory, `${checksum}.json`),
+    `${JSON.stringify({
+      version: 1,
+      doc: finalName,
+      sourceUrl: downloaded.finalUrl,
+      retrievedAt: new Date().toISOString(),
+      sha256: checksum,
+      bytes: downloaded.bytes.byteLength,
+      mimeType: downloaded.mimeType,
+    }, null, 2)}\n`,
+  );
+
+  try {
+    await extractText(target, path.join(referenceDirectory, ".cache"));
+    return {
+      doc: finalName,
+      bytes: downloaded.bytes.byteLength,
+      sha256: checksum,
+      sourceUrl: downloaded.finalUrl,
+      searchable: true,
+      duplicate: false,
+    };
+  } catch (error) {
+    return {
+      doc: finalName,
+      bytes: downloaded.bytes.byteLength,
+      sha256: checksum,
+      sourceUrl: downloaded.finalUrl,
+      searchable: false,
+      duplicate: false,
+      warning: error instanceof Error ? error.message : "The manual could not be indexed.",
+    };
+  }
+}
+
+export async function downloadReferenceManual(input: { url: string; name?: string }) {
+  const downloaded = await downloadPublicFile(input.url, input.name, { maxBytes: MAX_DOC_BYTES });
+  return shelveReferenceManual(downloaded);
 }
 
 // ---------------------------------------------------------------------------

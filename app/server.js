@@ -462,6 +462,20 @@ function scheduleFiling() {
   };
   setTimeout(finalizeResearch, 35_000).unref?.();
   setInterval(finalizeResearch, 60_000).unref?.();
+
+  // Schedule on the server, independent of browser tabs. The worker's private
+  // receipts and process lock handle restarts, sleep, and manual scan overlap.
+  let eventsRunning = false;
+  const checkEvents = async () => {
+    if (eventsRunning) return;
+    eventsRunning = true;
+    try {
+      await fetch(`${APP_ORIGIN}/api/events/run`, { method: "POST", signal: AbortSignal.timeout(900_000) });
+    } catch { console.error("Event discovery will retry on the next background check."); }
+    finally { eventsRunning = false; }
+  };
+  setTimeout(checkEvents, 40_000).unref?.();
+  setInterval(checkEvents, 5 * 60_000).unref?.();
 }
 
 async function main() {

@@ -412,21 +412,22 @@ export function GoogleAccountPanel() {
         </ul>
       </div>
 
-      {directMode ? (
+      {!directMode ? <div className="composer-panel-summary composer-panel-body"><button disabled={busyHost} onClick={() => setAdvancedOpen((value) => !value)} type="button">{advancedOpen ? "Hide background Google setup" : "Set up Google for background events"}</button></div> : null}
+      {directMode || advancedOpen ? (
         <>
           <p className="composer-panel-warning">
-            Advanced mode requires a separate Google Cloud OAuth client and stores its token on this machine. Most
-            installations should use Automatic instead. This compatibility path also keeps identity in Google
-            Contacts rather than using the managed Sheet as the only contact store.
+            Background event calendars and weekly emails use a Google Cloud OAuth client with offline access.
+            Its token stays on this machine. You can keep Automatic selected for the conversation and use this
+            connection only for event discovery. Switching the whole app to Direct Google also uses Google Contacts.
           </p>
           <div className="composer-panel-summary composer-panel-body">
             <span className="composer-chip" data-warn={!googleConfig?.configured ? "true" : "false"}>
               <span aria-hidden="true" />
               {googleConfig?.configured ? "Direct OAuth client configured" : "Direct OAuth client needed"}
             </span>
-            <button disabled={busyHost} onClick={() => setAdvancedOpen((value) => !value)} type="button">
+            {directMode ? <button disabled={busyHost} onClick={() => setAdvancedOpen((value) => !value)} type="button">
               {advancedOpen ? "Hide advanced" : "Show advanced"}
-            </button>
+            </button> : null}
           </div>
 
           {advancedOpen ? (

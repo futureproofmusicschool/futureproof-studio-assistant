@@ -41,8 +41,8 @@ export function ReferencePanel() {
       </span>
       <p className="reference-panel-hint">
         {docs.length === 0
-          ? `Drop manuals (PDF, docx, text, or markdown) into ${dataDirectory || "your personal data folder"}/reference and the assistant can search them when you ask technical questions.`
-          : `Searchable when you ask: ${docs.join(", ")}. Add more in ${dataDirectory || "your personal data folder"}/reference.`}
+          ? `Ask the assistant to find an official manual, or drop PDF, docx, text, or markdown into ${dataDirectory || "your personal data folder"}/reference.`
+          : `Searchable when you ask: ${docs.join(", ")}. Ask the assistant to find another official manual, or add one in ${dataDirectory || "your personal data folder"}/reference.`}
       </p>
     </div>
   );

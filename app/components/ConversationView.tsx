@@ -3,7 +3,9 @@ import { clientFetch } from "@/lib/client-requests";
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
+import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 import { AbletonChip } from "@/components/AbletonPanel";
 import { ProjectStatusRail } from "@/components/ProjectStatusRail";
 import { SetupPanel } from "@/components/SetupPanel";
@@ -13,7 +15,6 @@ import { useLiveSession } from "./LiveSessionProvider";
 import { MicrophoneMeter } from "./MicrophoneMeter";
 import { ChatComposer } from "./ChatComposer";
 import { frameBuffer } from "@/lib/frame-buffer";
-import { remarkArrowNotation } from "@/lib/assistant-markdown";
 import type { TalkMode } from "@/lib/talk";
 
 /**
@@ -134,7 +135,12 @@ const ConversationRow = memo(function ConversationRow({ item, assistantName, use
                 <p className="talk-turn-text">{item.text}</p>
               ) : (
                 <div className="talk-turn-text chat-markdown">
-                  <Markdown remarkPlugins={[remarkGfm, remarkArrowNotation]}>{item.text}</Markdown>
+                  <Markdown
+                    remarkPlugins={[remarkGfm, remarkMath]}
+                    rehypePlugins={[rehypeKatex]}
+                  >
+                    {item.text}
+                  </Markdown>
                 </div>
               )}
             </article>

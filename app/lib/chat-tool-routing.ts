@@ -7,6 +7,7 @@
 export type ChatToolCategory =
   | "studio_files"
   | "artifacts"
+  | "files"
   | "documents"
   | "contacts"
   | "reference"
@@ -28,7 +29,7 @@ export const CAPABILITY_DECLARATION = {
       category: {
         type: "STRING",
         description:
-          "One of: studio_files, artifacts, documents, contacts, reference, pod_hd, ableton, midi_devices, web, deep_research.",
+          "One of: studio_files, artifacts, files, documents, contacts, reference, pod_hd, ableton, midi_devices, web, deep_research.",
       },
     },
     required: ["category"],
@@ -38,9 +39,10 @@ export const CAPABILITY_DECLARATION = {
 const TOOL_NAMES: Record<Exclude<ChatToolCategory, "web">, readonly string[]> = {
   studio_files: ["search_studio_files", "read_studio_file", "save_memory"],
   artifacts: ["write_studio_file", "read_studio_file"],
+  files: ["save_drive_file", "download_file_to_drive", "save_attachment_to_drive", "list_drive_files", "read_drive_file"],
   documents: ["write_document", "list_documents", "read_document"],
   contacts: ["search_contacts", "read_contact", "draft_email"],
-  reference: ["search_reference", "read_reference"],
+  reference: ["download_reference_manual", "search_reference", "read_reference"],
   pod_hd: ["list_pod_hd_presets", "read_pod_hd_preset", "create_pod_hd_preset", "open_pod_hd_preset", "list_pod_hd_models", "create_pod_hd_chain"],
   midi_devices: ["list_midi_devices", "set_midi_parameter"],
   ableton: [
@@ -69,6 +71,15 @@ function includes(text: string, pattern: RegExp) {
 
 export function planChatTools(text: string) {
   const categories = new Set<ChatToolCategory>();
+
+  if (
+    includes(
+      text,
+      /\b(download|fetch|retrieve|save|store|keep|create|make|open|list|find|read)\b.{0,64}\b(file|pdf|image|graphic|svg|png|jpe?g|csv|midi|zip|drive)\b|\b(file|pdf|image|graphic|svg|png|jpe?g|csv|midi|zip)\b.{0,64}\b(to|in|from|on) (?:my )?(?:google )?drive\b/,
+    )
+  ) {
+    categories.add("files");
+  }
 
   if (
     includes(
@@ -113,6 +124,9 @@ export function planChatTools(text: string) {
     )
   ) {
     categories.add("reference");
+    if (includes(text, /\b(find|download|fetch|retrieve|get|look up|search)\b.{0,64}\b(manual|documentation|user guide|reference guide)\b/)) {
+      categories.add("web");
+    }
   }
 
   if (includes(text, /\b(pod hd|podhd|line ?6|hbe)\b/)) categories.add("pod_hd");
@@ -164,6 +178,7 @@ export function parseCapabilityCategory(value: unknown): ChatToolCategory | null
 }
 
 export function chatProgressMessage(categories: ReadonlySet<ChatToolCategory>) {
+  if (categories.has("files")) return "Got it — I’ll handle that through your Drive file library.";
   if (categories.has("artifacts")) return "Got it — I’ll create that in your private local artifacts folder.";
   if (categories.has("documents")) return "Got it — I’ll answer here first, then handle the document.";
   if (categories.has("contacts")) return "Got it — I’m checking the relevant outreach details now.";

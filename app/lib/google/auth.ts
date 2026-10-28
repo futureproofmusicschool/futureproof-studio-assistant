@@ -61,7 +61,7 @@ function base64Url(bytes: Buffer) {
 function serviceStatus(scopes: readonly string[]) {
   const granted = new Set(scopes);
   return Object.fromEntries(
-    GOOGLE_SERVICES.map((service) => [
+    [...GOOGLE_SERVICES, "calendar" as const, "digest" as const].map((service) => [
       service,
       GOOGLE_SERVICE_SCOPES[service].every((scope) => granted.has(scope)),
     ]),
@@ -77,6 +77,8 @@ function friendlyScopeName(scope: string) {
   if (scope === GOOGLE_SCOPES.driveFile) return "Google Drive";
   if (scope === GOOGLE_SCOPES.gmailCompose) return "Gmail drafts";
   if (scope === GOOGLE_SCOPES.contacts) return "Google Contacts";
+  if (scope === GOOGLE_SCOPES.gmailSend) return "weekly event emails";
+  if (([GOOGLE_SCOPES.calendarCreated, GOOGLE_SCOPES.calendarEvents, GOOGLE_SCOPES.calendarList] as readonly string[]).includes(scope)) return "event calendar";
   return scope;
 }
 

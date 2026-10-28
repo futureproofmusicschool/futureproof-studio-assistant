@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { WorkingIndicator } from "@/components/Working";
 import type { TabDefinition } from "@/lib/tabs";
+import { EventWelcome } from "@/components/events/EventWelcome";
 
 type AppShellProps = {
   name: string;
@@ -59,6 +60,7 @@ export function AppShell({ name, tabs, children }: AppShellProps) {
           </div>
         </div>
       </header>
+      {!publicPreview ? <EventWelcome /> : null}
       <main className="app-main">{children}</main>
     </div>
   );

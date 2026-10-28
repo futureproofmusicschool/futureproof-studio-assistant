@@ -125,6 +125,25 @@ function sideEffectAnswer(name: string, args: Record<string, unknown>) {
     return `I’ve built it. I’m saving **${requestedPath}** in your private local artifacts folder now.`;
   }
 
+  if (name === "save_drive_file") {
+    const requestedName = typeof args.name === "string" ? args.name.trim() : "the file";
+    return `I’ve built it. I’m saving **${requestedName}** in your Drive library now.`;
+  }
+
+  if (name === "download_file_to_drive") {
+    const requestedName = typeof args.name === "string" ? args.name.trim() : "that file";
+    return `I found the file. I’m downloading **${requestedName}** into your Drive library now.`;
+  }
+
+  if (name === "save_attachment_to_drive") {
+    return "I’m promoting that attachment into your Drive library now.";
+  }
+
+  if (name === "download_reference_manual") {
+    const requestedName = typeof args.name === "string" ? args.name.trim() : "the official manual";
+    return `I found it. I’m shelving **${requestedName}** and checking that its text is searchable now.`;
+  }
+
   if (name === "write_document") {
     const body = typeof args.body === "string" ? args.body.trim() : "";
     const title = typeof args.title === "string" ? args.title.trim() : "the document";

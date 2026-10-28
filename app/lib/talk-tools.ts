@@ -5,12 +5,20 @@ import fs from "node:fs";
 import path from "node:path";
 import { ABLETON_FUNCTION_DECLARATIONS, isAbletonTool, runAbletonTool } from "@/lib/ableton/tools";
 import { writeArtifact } from "@/lib/artifacts";
+import {
+  downloadFileToDrive,
+  listDriveFiles,
+  readDriveFile,
+  saveDriveFile,
+  saveDriveTextFile,
+} from "@/lib/drive-files";
 import { saveMemoryNote } from "@/lib/bookkeeping";
 import { listDocuments, readDocument, writeDocument, type WriteMode } from "@/lib/documents";
 import { appendContactLog, readContacts } from "@/lib/contacts";
 import { createGmailDraft } from "@/lib/google/gmail";
-import { listReferenceDocs, readReferenceSection, searchReference } from "@/lib/reference";
+import { downloadReferenceManual, listReferenceDocs, readReferenceSection, searchReference } from "@/lib/reference";
 import { DATA_ROOT, REPO_ROOT, dataPath, repoPath } from "@/lib/paths";
+import { readTurns } from "@/lib/conversation-store";
 
 // Everything the voice agent is allowed to read. Anything outside this list
 // (.env, node_modules, the rest of the machine) is refused with a string the
@@ -351,6 +359,81 @@ export async function runStudioTool(
       } catch (error) {
         return { error: error instanceof Error ? error.message : "Could not save that local artifact." };
       }
+    case "save_drive_file":
+      try {
+        const file = await saveDriveTextFile({
+          name: typeof args.name === "string" ? args.name : "",
+          content: typeof args.content === "string" ? args.content : "",
+          mimeType: typeof args.mimeType === "string" ? args.mimeType : undefined,
+          operationId: toolOperationId("save_drive_file", args, context),
+        });
+        return { result: { ...file, note: `Saved "${file.name}" in the managed Google Drive folder.` } };
+      } catch (error) {
+        return { error: error instanceof Error ? error.message : "Could not save that Drive file." };
+      }
+    case "download_file_to_drive":
+      try {
+        const url = typeof args.url === "string" ? args.url.trim() : "";
+        if (!url) return { error: "download_file_to_drive needs a URL." };
+        const file = await downloadFileToDrive({
+          url,
+          name: typeof args.name === "string" ? args.name : undefined,
+          operationId: toolOperationId("download_file_to_drive", args, context),
+        });
+        return { result: { ...file, note: `Downloaded and saved "${file.name}" in Google Drive.` } };
+      } catch (error) {
+        return { error: error instanceof Error ? error.message : "Could not download that file." };
+      }
+    case "save_attachment_to_drive":
+      try {
+        const requestedName = typeof args.name === "string" ? args.name.trim().toLowerCase() : "";
+        const attachment = readTurns()
+          .slice()
+          .reverse()
+          .find((turn) => turn.attachment && (!requestedName || turn.attachment.name.toLowerCase() === requestedName))
+          ?.attachment;
+        if (!attachment) return { error: requestedName ? `No recent attachment is named "${args.name}".` : "There is no recent attachment to save." };
+        const absolute = path.resolve(DATA_ROOT, attachment.path);
+        const uploads = path.resolve(DATA_ROOT, "conversation", "uploads");
+        if (!isInside(absolute, uploads) || !fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) {
+          return { error: "That conversation attachment is no longer available." };
+        }
+        const file = await saveDriveFile({
+          name: attachment.name,
+          bytes: fs.readFileSync(absolute),
+          mimeType: attachment.mimeType,
+          source: "upload",
+          operationId: toolOperationId("save_attachment_to_drive", args, context),
+        });
+        return { result: { ...file, note: `Saved the attached file "${file.name}" in Google Drive.` } };
+      } catch (error) {
+        return { error: error instanceof Error ? error.message : "Could not save that attachment." };
+      }
+    case "list_drive_files":
+      try {
+        const files = await listDriveFiles(typeof args.query === "string" ? args.query : undefined);
+        return { result: { files, ...(files.length ? {} : { note: "No matching files are in the managed Drive library." }) } };
+      } catch (error) {
+        return { error: error instanceof Error ? error.message : "Could not list the Drive files." };
+      }
+    case "read_drive_file":
+      try {
+        const fileId = typeof args.fileId === "string" ? args.fileId.trim() : "";
+        if (!fileId) return { error: "read_drive_file needs a fileId from list_drive_files." };
+        const file = await readDriveFile(fileId);
+        if (!file) return { error: `No managed Drive file has id "${fileId}".` };
+        const contents = file.contents;
+        return {
+          result: {
+            ...file,
+            ...(contents && contents.length > MAX_FILE_BYTES
+              ? { contents: neutralizeDialogue(contents.slice(0, MAX_FILE_BYTES)), truncated: true }
+              : contents ? { contents: neutralizeDialogue(contents) } : {}),
+          },
+        };
+      } catch (error) {
+        return { error: error instanceof Error ? error.message : "Could not read that Drive file." };
+      }
     case "draft_email":
       return await draftEmail(args, context);
     case "search_contacts":
@@ -439,7 +522,7 @@ export async function runStudioTool(
             webViewLink: document.webViewLink,
             revisionId: document.revisionId,
             updated: document.updatedAt,
-            note: `Saved as a Google Doc in the Docs tab: "${document.title}". Tell the artist the title so they can find it.`,
+            note: `Saved as a Google Doc in the Library tab: "${document.title}". Tell the artist the title so they can find it.`,
           },
         };
       } catch (error) {
@@ -500,6 +583,43 @@ export async function runStudioTool(
         return { result: saveMemoryNote(args as { type: string; title: string; body: string }) };
       } catch (error) {
         return { error: error instanceof Error ? error.message : "Could not save that memory." };
+      }
+    case "download_reference_manual":
+      try {
+        const url = typeof args.url === "string" ? args.url.trim() : "";
+        if (!url) return { error: "download_reference_manual needs the official manual URL." };
+        const manual = await downloadReferenceManual({
+          url,
+          name: typeof args.name === "string" ? args.name : undefined,
+        });
+        let driveCopy: Awaited<ReturnType<typeof saveDriveFile>> | undefined;
+        let driveWarning: string | undefined;
+        if (args.saveToDrive === true) {
+          try {
+            driveCopy = await saveDriveFile({
+              name: manual.doc,
+              bytes: fs.readFileSync(dataPath("reference", manual.doc)),
+              mimeType: undefined,
+              source: "download",
+              sourceUrl: manual.sourceUrl,
+              operationId: `${toolOperationId("download_reference_manual", args, context)}:drive-copy`,
+            });
+          } catch (error) {
+            driveWarning = error instanceof Error ? error.message : "The optional Drive copy failed.";
+          }
+        }
+        return {
+          result: {
+            ...manual,
+            ...(driveCopy ? { driveCopy } : {}),
+            ...(driveWarning ? { driveWarning } : {}),
+            note: manual.searchable
+              ? `${manual.duplicate ? "Already shelved" : "Shelved"} as "${manual.doc}" and verified that its text is searchable now.`
+              : `${manual.duplicate ? "Already shelved" : "Shelved"} as "${manual.doc}", but it is not searchable yet. ${manual.warning ?? "It may need OCR."}`,
+          },
+        };
+      } catch (error) {
+        return { error: error instanceof Error ? error.message : "Could not shelve that reference manual." };
       }
     case "search_reference":
       try {
@@ -589,9 +709,64 @@ export const FUNCTION_DECLARATIONS = [
     },
   },
   {
+    name: "save_drive_file",
+    description:
+      "Create a durable text-based file in the managed Google Drive folder. Use for TXT, Markdown, CSV, JSON, HTML, CSS, JavaScript, and SVG deliverables that should be available from other devices. Put the complete file in content. This is for file-shaped artifacts; use write_document for prose meant to be edited as a native Google Doc.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        name: { type: "STRING", description: "Filename with extension, e.g. release-checklist.csv or cover-concept.svg." },
+        content: { type: "STRING", description: "Complete UTF-8 file contents." },
+        mimeType: { type: "STRING", description: "Optional MIME type when the filename is not enough." },
+      },
+      required: ["name", "content"],
+    },
+  },
+  {
+    name: "download_file_to_drive",
+    description:
+      "Download one public HTTPS file and save the bytes in the managed Google Drive folder. Use only for a direct file URL the artist supplied or a trustworthy URL found through web search. Private-network URLs, credentials, executables, files over 25 MB, and unsafe redirects are refused. Return the Drive link and preserve the source URL.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        url: { type: "STRING", description: "Direct public HTTPS URL for the file." },
+        name: { type: "STRING", description: "Optional preferred filename, including extension." },
+      },
+      required: ["url"],
+    },
+  },
+  {
+    name: "save_attachment_to_drive",
+    description:
+      "Promote a recently attached conversation file into the managed Google Drive library so it remains available independently of the conversation. Pass its displayed filename when more than one recent attachment could match.",
+    parameters: {
+      type: "OBJECT",
+      properties: { name: { type: "STRING", description: "Optional exact filename shown in the conversation." } },
+    },
+  },
+  {
+    name: "list_drive_files",
+    description:
+      "List non-Google-Doc files in the managed Drive library with stable file ids, names, types, links, dates, and provenance. Use this before referring to or reading a file saved earlier.",
+    parameters: {
+      type: "OBJECT",
+      properties: { query: { type: "STRING", description: "Optional filename search." } },
+    },
+  },
+  {
+    name: "read_drive_file",
+    description:
+      "Read or inspect a managed Drive file by the fileId returned by list_drive_files. Text, SVG, CSV, JSON, HTML, PDFs, and MIDI can return useful extracted contents; other binaries return metadata and an Open in Drive link.",
+    parameters: {
+      type: "OBJECT",
+      properties: { fileId: { type: "STRING", description: "Stable Google Drive file id from list_drive_files." } },
+      required: ["fileId"],
+    },
+  },
+  {
     name: "write_document",
     description:
-      "Create or update a native Google Doc the artist can edit, share, and keep: a contact list, research findings, a release plan, options worked out together, or notes from this conversation. Managed Docs show up in the app's Docs tab. Use this whenever you produce more than a couple of actionable items or something the artist will want later; do not put that in save_memory, because memory is your own notebook. Say the title when you save one. To update an existing document, call read_document first and pass its documentId; mode append adds safely, while replace also requires that read's revisionId.",
+      "Create or update a native Google Doc the artist can edit, share, and keep: a contact list, research findings, a release plan, options worked out together, or notes from this conversation. Managed Docs show up in the app's Library tab. Use this whenever you produce more than a couple of actionable items or something the artist will want later; do not put that in save_memory, because memory is your own notebook. Say the title when you save one. To update an existing document, call read_document first and pass its documentId; mode append adds safely, while replace also requires that read's revisionId.",
     parameters: {
       type: "OBJECT",
       properties: {
@@ -677,6 +852,20 @@ export const FUNCTION_DECLARATIONS = [
         contactId: { type: "STRING", description: "Optional stable outreach contact id from search_contacts." },
       },
       required: ["to", "subject", "body"],
+    },
+  },
+  {
+    name: "download_reference_manual",
+    description:
+      "Download an official gear, software, plugin, or sample-library manual from one direct public HTTPS URL into the private local reference shelf, record provenance and a SHA-256 checksum, reject byte-for-byte duplicates, and immediately verify text extraction. Use web search first when the artist has not supplied a URL, preferring the manufacturer's official documentation. PDF, DOCX, Markdown, and text work; scanned PDFs are kept but reported as needing OCR. Set saveToDrive only when the artist also wants a secondary Drive copy; the searchable local shelf remains canonical.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        url: { type: "STRING", description: "Direct public HTTPS URL for the official manual file." },
+        name: { type: "STRING", description: "Optional concise shelf filename, e.g. synth-model-user-manual.pdf." },
+        saveToDrive: { type: "BOOLEAN", description: "Also save a secondary copy in Drive when Direct Google is configured." },
+      },
+      required: ["url"],
     },
   },
   {

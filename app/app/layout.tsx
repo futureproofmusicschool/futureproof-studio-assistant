@@ -4,6 +4,7 @@ import { LiveSessionProvider } from "@/components/LiveSessionProvider";
 import { AppShell } from "@/components/AppShell";
 import { readAssistantConfig } from "@/lib/config";
 import { enabledTabs } from "@/lib/tabs";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 import "./studio-command-center.css";
 

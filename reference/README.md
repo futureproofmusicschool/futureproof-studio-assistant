@@ -15,13 +15,21 @@ when you ask technical questions.
    from. If the shelf has nothing, it falls back to a web search preferring
    official documentation.
 
+You can also ask the assistant to find and keep a manual. It searches for the
+manufacturer's official file, downloads it with `download_reference_manual`,
+records the source URL and checksum under the private `.sources/` directory,
+and verifies extraction immediately. An optional Drive copy is a backup; the
+local reference shelf remains the searchable canonical copy.
+
 The filename is how you refer to the document, so name files the way you'd say
 them: `snoop-percussion.pdf`, not `SNP_UserGuide_v2.1_FINAL.pdf`.
 
 ## Limits
 
 - Scanned-image PDFs have no text to extract; export them as text first.
-- Files over 30MB are refused; split them.
+- Files over 80MB are refused; split them.
+- Scanned PDFs are retained with their provenance, but need OCR before their
+  contents can be searched.
 - This is a shelf, not a library: a handful of manuals searches well. Hundreds
   would want a real index.
 

@@ -41,6 +41,7 @@ also retains Google Contacts as the canonical identity store.
 ## What lives in the connected Google account
 
 - native Google Docs inside one dedicated managed Drive folder;
+- generated, uploaded, or publicly downloaded files explicitly saved to the managed Drive library;
 - in recommended connector mode, one managed Google Sheet with a canonical
   **Contacts** tab and a **History** tab for outreach workflow and
   correspondence;
@@ -85,3 +86,14 @@ but does not delete Google-owned files or drafts. Disconnecting Advanced direct
 Google removes the local refresh token and attempts remote revocation. Deleting
 or moving managed Drive content can make it disappear from Studio Assistant
 after the next refresh.
+
+## Optional event discovery
+
+Event preferences, source-backed picks, Google operation receipts, and background
+logs stay in `events/` under the external data root. The configured location and
+musical interests are sent to Gemini and Google Search to discover public
+listings. Verified picks are written to the chosen Google Calendar only when
+calendar sync is enabled. Separately authorized weekly digests are sent only to
+the verified connected Google account. This worker uses offline direct Google
+OAuth and does not extend the conversation’s draft-only connector permissions.
+See [Event discovery](event-discovery.md) for scopes, scheduling, and recovery.

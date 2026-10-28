@@ -69,7 +69,7 @@ Google connector support is capability-detected on each installation. Automatic 
 | `memory/semantic/` | Facts: taste, patterns, and validated insights. |
 | `memory/procedural/` | Repeatable workflows, gear recipes, and workarounds. |
 | `board/board.json` | Local task board data shared by the app and assistant. |
-| Google Drive | Native Google Docs plus one managed Sheet, all inside a dedicated app folder. The Sheet's Contacts and History tabs are the outreach source of truth. |
+| Google Drive | Native Google Docs, durable generated/downloaded files, plus one managed Sheet, all inside a dedicated app folder. The Sheet's Contacts and History tabs are the outreach source of truth. |
 | `app/` | Next.js interface with Talk, Board, Contacts, Docs, and Settings tabs (port 3017). Also relays the voice socket. |
 | `ableton/AbletonOSC/` | Vendored Ableton Live Remote Script (OSC control surface); install with `scripts/install-abletonosc.sh`. |
 | `desktop/` | Electron shell that wraps the app in its own window. |
@@ -78,7 +78,7 @@ Google connector support is capability-detected on each installation. Automatic 
 | `interviews/templates/` | Session modes for the Talk tab: onboarding, session debrief, brainstorm. |
 | `documents/`, `contacts/contacts.json`, `outbox/` | Legacy local data retained for the explicit one-time Google import; no longer the live stores. |
 | `instruments/` | Articulation and keyswitch docs for the composer. Yours stay local; only the README and example ship. |
-| `reference/` | The reference shelf: full manuals (PDF, docx, text, markdown) the assistant searches on demand. Gitignored except its README. |
+| `reference/` | The reference shelf: full manuals (PDF, docx, text, markdown) the assistant can retrieve from official sources and search on demand. Gitignored except its README. |
 | `settings.json` | Machine-local settings: connector-host preference, which Mac runs Ableton, and which model writes MIDI. |
 
 ## The app
@@ -101,10 +101,11 @@ Open [http://127.0.0.1:3017](http://127.0.0.1:3017). The server only listens on 
 - **Talk**: one voice-first conversation surface, backed by Gemini Live. Pick a session mode, hit Start talking, and speak; the assistant answers out loud and both sides stream as text. Typing works mid-session. Attach a `.mid` or `.midi` file (up to 1 MB) to ask about its key, chords, progression, tempo, meter, range, or structure; the derived musical analysis stays with the conversation. Add or replace your Gemini API key from Settings; first run also prompts for it on the Talk screen. The key is saved in the external student-data directory and stays on the server, which relays the socket at `/api/talk/ws`. Sessions hang up on their own after five quiet minutes.
 - **Board**: a kanban board backed by `board/board.json`. The UI and assistant edit the same source of truth.
 - **Contacts**: an outreach tracker backed by the Contacts and History tabs in the dedicated Google Sheet.
-- **Docs**: a list and preview of the native Google Docs in the dedicated Drive folder. Editing and sharing open in Google Docs.
+- **Library**: native Google Docs plus durable files in the dedicated Drive folder. Docs preview in the app and open in Google Docs; files can be inspected and opened in Drive. Arbitrary byte upload/download uses Advanced direct Google because connector hosts do not expose a dependable raw-byte transfer contract.
+- **Event discovery**: control a recurring concert search, get a welcome summary, add verified picks to Google Calendar, and receive a weekly email. Optional macOS background startup keeps checks running after the app closes. See [Event discovery setup](docs/event-discovery.md).
 - **Settings**: choose a connector host, connect Drive and optional Gmail, run the one-time local-data import, name the assistant (and yourself), pick which Mac runs Ableton Live, choose which model writes MIDI, and see what is on the reference shelf. Always present, even if you trim the other tabs in `assistant.json`.
 
-During a Talk session the assistant can search the web, use the managed Google Docs and Contacts/History Sheet, search and read the explicitly allowed local studio files (memory, plans, transcripts, templates, board, project rules, and nothing else), search any manuals you drop into `reference/` (PDF, docx, text, or markdown — see [`reference/README.md`](reference/README.md)), save a memory on the spot, and create a Gmail draft when Gmail is connected. Technical questions check the shelf first, then fall back to a web search preferring official documentation, and the assistant says where the answer came from. It never sends email and never edits the board. The conversation is saved continuously in `conversation/thread.jsonl`. Shortly after startup and every hour, the app files completed days from `conversation/transcripts/` into memory; **File to memory now** files the current conversation on demand. This runs on Gemini Flash through the same key, and machine-written memory files are stamped `filed-by: gemini-flash` so you can audit what it kept.
+During a Talk session the assistant can search the web, use the managed Google Docs, durable Drive files, and Contacts/History Sheet, search and read the explicitly allowed local studio files (memory, plans, transcripts, templates, board, project rules, and nothing else), search any manuals you drop into `reference/` (PDF, docx, text, or markdown — see [`reference/README.md`](reference/README.md)), save a memory on the spot, and create a Gmail draft when Gmail is connected. With Advanced direct Google selected, it can also create Drive text/SVG files, safely download a public HTTPS file into Drive, promote a Talk attachment into the library, and read supported saved files later. Technical questions check the shelf first, then fall back to a web search preferring official documentation, and the assistant says where the answer came from. The conversation never sends email and never edits the board. The optional event-discovery worker can send a weekly digest to the connected account itself. The conversation is saved continuously in `conversation/thread.jsonl`. Shortly after startup and every hour, the app files completed days from `conversation/transcripts/` into memory; **File to memory now** files the current conversation on demand. This runs on Gemini Flash through the same key, and machine-written memory files are stamped `filed-by: gemini-flash` so you can audit what it kept.
 
 Existing local contacts and markdown documents are not silently moved. After Google is connected, Settings offers a one-time, idempotent import and leaves every local original in place as a backup.
 
@@ -129,7 +130,7 @@ Drop your sample library's articulation documentation into the student-data dire
 Add capabilities when the need is real:
 
 - **MCP tools** connect file systems, streaming APIs, and other services (Ableton Live control is built in).
-- **Google services** normally reuse capability-detected connectors from Codex or Claude Code. Direct Google OAuth is an Advanced fallback. Gmail access inside Studio Assistant stops at creating drafts; review and sending remain in Gmail.
+- **Google services** normally reuse capability-detected connectors from Codex or Claude Code. Direct Google OAuth is an Advanced fallback. Conversation email access stops at creating drafts; review and sending remain in Gmail. Separately authorized event discovery can email a weekly digest to the connected account itself.
 - **Skills** capture repeatable workflows.
 - **Automation** handles stable scheduled work such as session logs or library scans.
 - **More tabs** can be added through the app's tab registry.
