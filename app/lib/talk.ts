@@ -9,7 +9,7 @@ import { readSettings } from "@/lib/settings";
 import { FUNCTION_DECLARATIONS } from "@/lib/talk-tools";
 import { eventBriefing } from "@/lib/events/service";
 
-export const LIVE_MODEL = "models/gemini-3.1-flash-live-preview";
+export const LIVE_MODEL = "models/gemini-3.8-live";
 export const LIVE_VOICE = "Charon";
 
 const TEMPLATES_DIR = repoPath("interviews", "templates");

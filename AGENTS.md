@@ -98,7 +98,7 @@ File-shaped output and retrieved assets can be saved in the managed Google Drive
 
 ## The conversation (one thread, typed or spoken)
 
-The Talk tab (`/talk`, port 3017) is the whole conversation surface: a text window with a Call button. Typing goes to **Gemini Pro** over SSE; pressing Call opens **Gemini Live** and both sides of the call land in the same thread. There is no session to start or end, and no separate chat tab: the thread is the assistant's continuous conversation with the artist.
+The Talk tab (`/talk`, port 3017) is the whole conversation surface: a text window with a Call button. Typing goes to **Gemini 4 Neon (medium thinking)** over SSE; pressing Call opens **Gemini Live** and both sides of the call land in the same thread. There is no session to start or end, and no separate chat tab: the thread is the assistant's continuous conversation with the artist.
 
 - **The thread lives on the server**, not the browser: `conversation/thread.jsonl` in the external data root, an append-only log of `{id, role, mode, text, createdAt, attachment?}`. `app/lib/conversation-store.js` is deliberately plain CommonJS with no in-memory state, because `app/server.js` requires it directly while Next bundles a second copy for the routes; anything cached would fork between the two. Text turns are written by `/api/chat`, voice turns by the relay.
 - **Voice turns are persisted by the relay**, which parses the Live frames it is already forwarding and flushes merged turns on `turnComplete` (and whatever is mid-sentence when the socket dies, so a closed tab loses nothing). The browser never posts a transcript.

@@ -10,8 +10,11 @@ export const BOOKKEEPING_MODEL = "gemini-3.6-flash";
 /** Gemini Pro: the default composer backend, so a student needs no second account. */
 export const COMPOSER_GEMINI_MODEL = "gemini-3.1-pro-preview";
 
-/** Gemini Flash as the Chat tab's brain: medium thinking with much lower interactive latency. */
-export const CHAT_MODEL = "gemini-3.7-flash";
+/** Gemini 4 Neon as the text conversation's brain (medium thinking for lower interactive latency). */
+export const CHAT_MODEL = "gemini-4-neon";
+
+/** Thinking level for text chat on Gemini 4 Neon. Valid: low | medium | high | xhigh (defaults to high). */
+export const CHAT_THINKING_LEVEL = "medium" as const;
 
 /** The Deep Research agent the Chat tab can start through the Interactions API. */
 export const DEEP_RESEARCH_AGENT = "deep-research-preview-04-2026";

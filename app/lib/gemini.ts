@@ -36,7 +36,7 @@ export async function geminiFetch(path: string, init: RequestInit = {}) {
 export type GeminiPart = {
   text?: string;
   thought?: boolean;
-  /** Gemini 3 attaches signatures to model parts; requests that echo history must send them back. */
+  /** Gemini 3/4 attaches signatures to model parts; requests that echo history must send them back. */
   thoughtSignature?: string;
   /** Base64 file bytes: images and PDFs the artist attached to a turn. */
   inlineData?: { mimeType: string; data: string };

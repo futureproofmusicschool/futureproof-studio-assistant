@@ -22,7 +22,7 @@ import {
   toolNamesForCategories,
 } from "@/lib/chat-tool-routing";
 import { requireGeminiKey, type GeminiContent, type GeminiPart } from "@/lib/gemini";
-import { CHAT_MODEL } from "@/lib/models";
+import { CHAT_MODEL, CHAT_THINKING_LEVEL } from "@/lib/models";
 import { DEEP_RESEARCH_DECLARATIONS, isResearchTool, runResearchTool } from "@/lib/research";
 import { buildSystemInstruction } from "@/lib/talk";
 import { FUNCTION_DECLARATIONS, runStudioTool } from "@/lib/talk-tools";
@@ -31,7 +31,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * The text half of the conversation: Gemini Flash over plain HTTP,
+ * The text half of the conversation: Gemini 4 Neon (medium thinking) over plain HTTP,
  * streamed back as SSE. History comes from the shared conversation store, not
  * from the browser, so a typed turn sees everything said in a voice call. Tool
  * calls run right here in the server process (no hop through /api/talk/tools,
@@ -269,7 +269,7 @@ export async function POST(request: Request) {
                   ? { toolConfig: { includeServerSideToolInvocations: true } }
                   : {}),
                 generationConfig: {
-                  thinkingConfig: { thinkingLevel: "medium" },
+                  thinkingConfig: { thinkingLevel: CHAT_THINKING_LEVEL },
                 },
               }),
             },
