@@ -6,11 +6,11 @@ covering every tradition that plays it.
 This is the third knowledge layer, and it answers a different question from the
 other two:
 
-| Folder | Question it answers | How the composer gets it |
+| Folder | Question it answers | How the assistant uses it |
 |---|---|---|
-| `reference/` | "What does the manual say?" | Searched on demand (`search_reference`) |
-| `instruments/` | "Which MIDI note makes which sound in *my library*?" | Injected verbatim, `instrument` argument |
-| `styles/` | "What would a real player actually play?" | Injected verbatim, `style` argument |
+| `reference/` | "What does the manual say?" | Searched on demand (`bin/studio reference search`) |
+| `instruments/` | "Which MIDI note makes which sound in *my library*?" | Read in full before composing a part |
+| `styles/` | "What would a real player actually play?" | Read in full before composing a part |
 
 The split matters. `instruments/flying-hand-percussion.md` says the clay drum's
 split point is D3 and the mirror pairs fan outward. `styles/clay-pot.md` says

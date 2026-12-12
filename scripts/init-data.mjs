@@ -4,8 +4,9 @@
  * Create the external student-data directory, migrate any legacy repo-local
  * data without overwriting it, and leave ignored compatibility links behind.
  *
- * The app reads DATA_ROOT directly. Links exist only so Claude Code, Codex,
- * shell helpers, and people following older paths still find the same files.
+ * The tools read DATA_ROOT directly. Links exist so the coding agent (Claude
+ * Code, Antigravity, Codex) and the artist's editor find the same files at
+ * familiar paths inside the checkout.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -14,7 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-import runtimeConfig from "../app/lib/runtime/config.js";
+import runtimeConfig from "../tools/lib/runtime/config.js";
 const DATA_ROOT = runtimeConfig.defaultDataRoot();
 
 function repoPath(relative) {
@@ -165,6 +166,73 @@ function migrateLocalRules() {
   }
 }
 
+/**
+ * The task board used to be board.json behind a web tab. It is now one
+ * markdown file the artist reads in the editor and the agent edits directly.
+ * The JSON original is kept beside it as a backup and never rewritten.
+ */
+function migrateBoardToMarkdown() {
+  const source = dataPath(path.join("board", "board.json"));
+  const target = dataPath(path.join("board", "board.md"));
+  if (!fs.existsSync(source) || fs.existsSync(target)) return;
+  let board;
+  try {
+    board = JSON.parse(fs.readFileSync(source, "utf8"));
+  } catch {
+    return;
+  }
+  if (!Array.isArray(board?.lists) || !Array.isArray(board?.cards)) return;
+  const workflow = ["today", "in-progress", "next"];
+  const rank = (list) => (list.id === "done" ? 99 : workflow.includes(list.id) ? workflow.indexOf(list.id) : 50);
+  const lists = [...board.lists].sort((a, b) => rank(a) - rank(b));
+  const lines = ["# Board", "", "Tasks, in priority order within each list. Move a line between headings to change its status.", ""];
+  for (const list of lists) {
+    lines.push(`## ${list.name}`, "");
+    const cards = board.cards.filter((card) => card.list === list.id).sort((a, b) => (a.pos ?? 0) - (b.pos ?? 0));
+    for (const card of cards) {
+      const due = typeof card.due === "string" && card.due ? ` (due ${card.due.slice(0, 10)})` : "";
+      lines.push(`- [${list.id === "done" ? "x" : " "}] ${String(card.title).trim()}${due}`);
+      for (const line of String(card.desc ?? "").split(/\r?\n/)) if (line.trim()) lines.push(`  ${line.trim()}`);
+    }
+    lines.push("");
+  }
+  fs.writeFileSync(target, lines.join("\n"), "utf8");
+}
+
+/**
+ * The retired web app recorded the managed Drive folder and outreach Sheet in
+ * its connector state. Carry those ids forward so the agent keeps using the
+ * same Google files instead of creating a second set.
+ */
+function migrateWorkspaceRecord() {
+  const target = dataPath("workspace.json");
+  if (fs.existsSync(target)) return;
+  let record = {};
+  try {
+    const state = JSON.parse(fs.readFileSync(dataPath(path.join("connectors", "state.json")), "utf8"));
+    const found = Object.values(state.hosts ?? {}).map((host) => host?.workspace).find((workspace) => workspace?.folderId || workspace?.spreadsheetId);
+    if (found) {
+      for (const key of ["folderId", "folderUrl", "spreadsheetId", "spreadsheetUrl"]) {
+        if (typeof found[key] === "string") record[key] = found[key];
+      }
+    }
+  } catch {
+    // No earlier installation, or an unreadable record: start empty.
+  }
+  fs.writeFileSync(target, `${JSON.stringify(record, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
+}
+
+/** Tracked, generic skills become visible beside the artist's own. A personal skill of the same name wins. */
+function linkPublicSkills() {
+  const source = repoPath("skills");
+  const target = dataPath(path.join(".claude", "skills"));
+  if (!fs.existsSync(source)) return;
+  for (const entry of fs.readdirSync(source)) {
+    if (!fs.existsSync(path.join(source, entry, "SKILL.md"))) continue;
+    ensureSymlink(path.join(target, entry), path.join(source, entry));
+  }
+}
+
 fs.mkdirSync(DATA_ROOT, { recursive: true });
 try {
   fs.chmodSync(DATA_ROOT, 0o700);
@@ -172,29 +240,34 @@ try {
   // Some filesystems (notably Windows) do not expose Unix permission bits.
 }
 
-migrateLinkedFile("assistant.json", "examples/assistant.json");
-migrateLinkedFile("settings.json");
-migrateLinkedFile("ableton-hosts.json");
 migrateLinkedFile(".env", null, "GEMINI_API_KEY=\n");
 migrateLinkedFile("CLAUDE.local.md", "examples/CLAUDE.local.md");
 migrateLinkedFile(".git-personal-terms", null, "# One private term per line. Staged additions are checked case-insensitively.\n");
-migrateLinkedFile(path.join("board", "board.json"), "examples/board.json");
-// Kept as a recoverable legacy source for the explicit Google import in
-// Settings. Never remove or rewrite an existing local contacts file.
-migrateLinkedFile(path.join("contacts", "contacts.json"), "examples/contacts.json");
-migrateLinkedFile(path.join("voice", "prompt.md"), "examples/prompt.md");
 
 migrateLinkedDirectory("memory", "examples/memory");
-// Likewise, these markdown originals remain after Google Docs import.
-migrateLinkedDirectory("documents");
 migrateLinkedDirectory("plans");
-migrateLinkedDirectory(path.join("voice", "transcripts"));
+migrateWorkspaceRecord();
+migrateLinkedDirectory("board");
+migrateBoardToMarkdown();
+initializeFromExample(dataPath(path.join("board", "board.md")), "examples/board.md");
+
 migrateLinkedDirectory(path.join(".claude", "skills"));
+linkPublicSkills();
+// Antigravity discovers skills here; one folder serves every client.
+ensureSymlink(repoPath(path.join(".agents", "skills")), dataPath(path.join(".claude", "skills")));
 
 migrateLocalRules();
-migrateMixedDirectory("outbox", new Set(["README.md"]));
 migrateMixedDirectory("instruments", new Set(["README.md", "example-percussion.md"]));
 migrateMixedDirectory("reference", new Set(["README.md"]));
 migrateMixedDirectory("styles", new Set(["README.md"]));
+
+// Links the retired web app needed. The data they pointed at is left alone.
+for (const relative of ["assistant.json", "settings.json", "ableton-hosts.json", "documents", path.join("contacts", "contacts.json"), path.join("voice", "prompt.md"), path.join("voice", "transcripts")]) {
+  try {
+    if (fs.lstatSync(repoPath(relative)).isSymbolicLink()) fs.unlinkSync(repoPath(relative));
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+}
 
 console.log(`student data: ${DATA_ROOT}`);

@@ -14,7 +14,9 @@ FAIL=0
 while IFS= read -r path; do
   case "$path" in
     assistant.json|settings.json|ableton-hosts.json|\
-    board/board.json|contacts/contacts.json|\
+    board|board/*|contacts|contacts/*|\
+    .agents/skills|.agents/skills/*|.claude/settings.local.json|\
+    styles/*|voice|voice/*|\
     documents|documents/*|google|google/*|\
     memory|memory/*|plans|plans/*|\
     outbox/*|instruments/*|reference/*|\
@@ -24,7 +26,7 @@ while IFS= read -r path; do
     .env|.env.*|*/.env|*/.env.*)
       case "$path" in
         outbox/README.md|instruments/README.md|instruments/example-percussion.md|\
-        reference/README.md|*.env.example|*.env.*.example)
+        reference/README.md|styles/README.md|*.env.example|*.env.*.example)
           ;;
         *)
           echo "pre-commit guard: staged private path \"$path\"" >&2

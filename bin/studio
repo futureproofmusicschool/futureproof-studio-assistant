@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Entry point for the studio tools. See `bin/studio help`.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+tsx="$root/tools/node_modules/tsx/dist/cli.mjs"
+if [[ ! -f "$tsx" ]]; then
+  # Stay quiet for the session-start banner; a fresh clone has nothing to show yet.
+  [[ "${1:-}" == "brief" ]] && exit 0
+  echo "Studio tools are not installed yet. Run: scripts/init.sh" >&2
+  exit 69
+fi
+exec node "$tsx" "$root/tools/cli.ts" "$@"

@@ -18,13 +18,13 @@ A snapshot of current state: active tracks, this week's focus, what's working an
 - **Update it** whenever the state of a project changes meaningfully
 - **Keep it under 100 lines.** Compress, don't truncate. Old state moves to episodic memory.
 
-## Memory is not the Library tab
+## Memory is not for documents
 
 Memory is the assistant's own notebook: the artist does not read it. Anything
 written *for* the artist (a list of people to contact, research findings, a
-plan, notes off a call) belongs in the dedicated Google Drive folder, where
-the Library tab lists it and Google Docs opens it. Use `write_document` for those,
-and memory for what the assistant needs in order to pick up where it left off.
+plan, notes off a call) belongs in the dedicated Google Drive folder as a
+Google Doc, created through the client's Drive and Docs connectors. Use a
+document for those, and memory for what the assistant needs in order to pick up where it left off.
 
 ## Memory Types
 
@@ -97,7 +97,7 @@ Examples: "How I set up a new project from template", "The exact export settings
 
 ## Rules of the System
 
-1. **Save at the moment of learning.** A insight not written down within the session is gone.
+1. **Save at the moment of learning.** An insight not written down within the session is gone. Nothing files memory in the background.
 2. **One fact per file stays findable.** Prefer small focused files over one giant notes file.
 3. **Memory is context, not authority.** Files record what was believed at the time. If current evidence contradicts a memory, trust the evidence and update the file.
 4. **Confidence decays.** A taste note from a year ago may not be true anymore. When acting on an old memory, ask whether it still holds.

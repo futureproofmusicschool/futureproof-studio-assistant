@@ -1,0 +1,20 @@
+{
+  "name": "studio-assistant-tools",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "test": "STUDIO_ASSISTANT_DATA_DIR=\"$(mktemp -d)\" node --import tsx --test --test-concurrency=1 tests/*.test.ts",
+    "typecheck": "tsc --noEmit --incremental false"
+  },
+  "dependencies": {
+    "jazz-midi": "^1.7.9",
+    "jzz": "^1.9.6",
+    "mammoth": "^1.12.0",
+    "pdf-parse": "^2.4.5",
+    "tsx": "^4.23.12"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.1",
+    "typescript": "5.9.3"
+  }
+}

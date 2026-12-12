@@ -5,7 +5,7 @@
 
 Made for Mirelo/MuScriptor transcriptions of full mixes: one track per
 instrument, the whole piece in one file. The output is text meant to be pasted
-into a compose_midi_part brief, so it is compact on purpose — a model needs to
+into a composing brief, so it is compact on purpose — a model needs to
 know where the music is dense, where it breathes, and where things enter and
 leave, not every note.
 

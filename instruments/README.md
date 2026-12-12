@@ -1,12 +1,13 @@
 # instruments/
 
 Documentation for the instruments the composer writes for lives in the external
-student-data directory's `instruments/` folder. Settings shows the data root.
+student-data directory's `instruments/` folder (`bin/studio where` prints the
+data directory).
 Use one markdown file per instrument. The filename (without `.md`) is the name
-you say out loud: "write me a groove on the taiko kit" matches `taiko-kit.md`.
+you use when asking: "write me a groove on the taiko kit" matches `taiko-kit.md`.
 
-When a session names an instrument, **the whole file goes into the composer's
-prompt verbatim**. That is the point: a frontier model reading a real articulation
+When you ask for a part on an instrument, **the assistant reads the whole file
+before writing a note**. That is the point: a frontier model reading a real articulation
 map writes a part that uses the articulations, instead of a part that uses one
 sample 64 times.
 
@@ -25,16 +26,17 @@ that change the output most are:
   sounds machine-gunned, say so.
 - **Performance notes**: how a real player actually uses this instrument. What
   they do on a downbeat, what they never do, what the idiomatic fills are.
-- **CC controllers**, if the library has them. Note that the composer cannot
-  write continuous CC lanes yet (see the limitation below), but knowing that
+- **CC controllers**, if the library has them. Note that the assistant usually cannot
+  write continuous CC lanes (see the limitation below), but knowing that
   mod wheel is dynamics still shapes how it writes the notes.
 
 ## Current limitation: no CC curves
 
-Articulation via keyswitch works now. Continuous controller automation does not:
-AbletonOSC has no clip-envelope handlers, so there is no way to draw a CC lane
-into a clip from here. If your instrument depends on a mod-wheel swell for its
-sound, the composer will get the notes right and you will draw the curve.
+Articulation via keyswitch works now. Continuous controller automation depends
+on what the connected Ableton tools expose, and writing a CC lane into a clip
+is not something to count on. If your instrument depends on a mod-wheel swell
+for its sound, the assistant will get the notes right and you will draw the
+curve.
 
 ## Privacy
 

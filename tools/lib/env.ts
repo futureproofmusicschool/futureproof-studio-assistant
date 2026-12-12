@@ -1,0 +1,49 @@
+import fs from "node:fs";
+import { dataPath, ensureDataDirectory } from "./paths";
+
+const ENV_PATH = dataPath(".env");
+
+import { atomicWrite } from "./runtime/files.js";
+import { parseEnv } from "./runtime/config.js";
+export { parseEnv };
+
+function readEnvValue(name: string) {
+  try {
+    return parseEnv(fs.readFileSync(ENV_PATH, "utf8"))[name] || "";
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return "";
+  }
+}
+
+/**
+ * Save one key into the external data .env, replacing any existing
+ * line for it. Called from `bin/studio key gemini` so a new user never has to
+ * open a dotfile. Keys are written, never echoed back.
+ */
+function writeEnvValue(name: string, value: string) {
+  const clean = value.trim();
+  if (!clean || /\s/.test(clean)) throw new Error("That doesn't look like an API key.");
+
+  let source = "";
+  try {
+    source = fs.readFileSync(ENV_PATH, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+
+  const pattern = new RegExp(`^(?:export\\s+)?${name}\\s*=`);
+  const lines = source.split(/\r?\n/).filter((line) => !pattern.test(line));
+  while (lines.length > 0 && lines[lines.length - 1] === "") lines.pop();
+  lines.push(`${name}=${clean}`);
+  ensureDataDirectory();
+  atomicWrite(ENV_PATH, `${lines.join("\n")}\n`);
+}
+
+export function readGeminiApiKey() {
+  return readEnvValue("GEMINI_API_KEY");
+}
+
+export function writeGeminiApiKey(key: string) {
+  writeEnvValue("GEMINI_API_KEY", key);
+}

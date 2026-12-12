@@ -66,7 +66,7 @@ Atlas and output creation refuse existing destinations. Install the private atla
 
 ## App usage and recipe contract
 
-In Talk, request a POD HD chain using an imported template. `list_pod_hd_models` searches the installed atlas; `read_pod_hd_preset` exposes the template's block IDs and routing. `create_pod_hd_chain` writes an immutable preset plus an assembly receipt. The Settings panel retains simple amp variations, downloads, editor handoff and readback comparison.
+Ask the assistant for a POD HD chain using an imported template. `list_pod_hd_models` searches the installed atlas; `read_pod_hd_preset` exposes the template's block IDs and routing. `create_pod_hd_chain` writes an immutable preset plus an assembly receipt. The Settings panel retains simple amp variations, downloads, editor handoff and readback comparison.
 
 Recipes contain `name`, `blocks` keyed `ampA`, `ampB`, `cabA`, `cabB`, `fx1`..`fx8`, and optional `tempo`, `mixer`, `routing`. Each replacement names a catalog `model` ID and may supply `enabled`, `parameters` (raw normalized floats or signed choice codes), or `displayParameters` (catalog units or choice labels). Cabinet keys are `CabERID`, `CabLowCutID`, `CabResLevelID`, `CabThumpID`, `CabDecayID`, `CabMicID`. Display conversions require explicit `allowCandidateConversions: true` because their per-model confidence varies.
 

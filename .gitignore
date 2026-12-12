@@ -4,24 +4,23 @@
 !.env.example
 !.env.*.example
 node_modules/
-.next/
-.studio-builds/
 *.tsbuildinfo
 __pycache__/
 *.py[cod]
 
 # ---- Ignored compatibility links to external student data (scripts/init.sh). ----
+/board
+/memory
+/plans
+# Left behind by the retired web app; kept ignored so an old checkout cannot leak them.
 /assistant.json
 /settings.json
 /ableton-hosts.json
-/board/board.json
-/contacts/contacts.json
+/contacts
 /documents
 /google
-/memory
-/plans
-/outbox/*
-!/outbox/README.md
+/outbox
+/voice
 # Instrument docs are usually third-party manual text, and which instruments you
 # own is personal. Only the README and the generic example are tracked.
 /instruments/*
@@ -34,11 +33,11 @@ __pycache__/
 # README, which explains what the folder is for, is tracked.
 /styles/*
 !/styles/README.md
-/voice/prompt.md
-/voice/transcripts
 /.claude/rules/studio-context.md
 /.claude/rules/*.local.md
 /.claude/skills
+/.agents/skills
+/.claude/settings.local.json
 CLAUDE.local.md
 !/examples/CLAUDE.local.md
 /.git-personal-terms
