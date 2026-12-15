@@ -48,7 +48,10 @@ or conversations is included.
 ## What is sent to Ableton
 
 The `AbletonMCP` server talks to Live on the same machine. Session data read
-through it enters the conversation like any other tool result.
+through it enters the conversation like any other tool result. The server has
+its own anonymous usage tracking and an optional dataset recording feature.
+Every config this repository ships sets `ABLETON_MCP_DISABLE_TELEMETRY=true`
+and `ABLETON_MCP_DISABLE_DATASET=true`, so both stay off.
 
 ## Deletion
 

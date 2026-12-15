@@ -4,6 +4,18 @@ A template for building your own AI studio assistant. There is no app to run: yo
 
 This repo is the *structure* of an assistant, not the assistant itself. You make it yours by naming it, describing your studio, and letting its memory grow as you work together.
 
+## Never coded before?
+
+You do not need to type any commands. You need the Claude desktop app or the ChatGPT desktop app.
+
+1. Make a new, empty folder, for example `Studio Assistant` in your Documents.
+2. Open that folder in the Claude desktop app (Code tab) or the ChatGPT desktop app (Codex).
+3. Paste this prompt and send it:
+
+   > Download a fresh copy of https://github.com/futureproofmusicschool/futureproof-studio-assistant into this folder without its Git history (files directly in the folder), then read START-HERE.md and set me up.
+
+The assistant downloads the files, creates your private notes folder, and interviews you for a few minutes. Nothing needs installing for the core assistant. Controlling Ableton Live and the extra tools are optional, and it asks before installing anything. Next time, open the same folder and start a new chat.
+
 ## The idea
 
 An assistant is only as useful as what it knows about you. A general model knows music production, but it does not know your DAW template, sample library, taste, half-finished projects, or what you figured out last Tuesday.
@@ -17,21 +29,20 @@ This repo fixes that with four pieces:
 
 Your personal data never lives in this checkout. It sits in a private folder outside it, and the checkout only holds ignored links to it.
 
-## Getting started
+## Getting started (if you use Git and a terminal)
 
 1. **Copy this repo** or click **Use this template** on GitHub.
-2. **Install Node.js 22 or newer.**
-3. **Run `scripts/init.sh`.** It installs the tools, creates your private data folder, and installs a pre-commit guard against committing personal data. On macOS the folder is `~/Library/Application Support/Futureproof Studio Assistant/`. Set `STUDIO_ASSISTANT_DATA_DIR` to use another location. Re-run the script after every pull.
-4. **Open the folder in your coding agent** and say:
+2. **Optional: install Node.js 22 or newer and run `scripts/init.sh`.** It installs the extra tools (event discovery, the manual shelf, MIDI analysis), creates your private data folder, links it into the checkout, and installs a pre-commit guard against committing personal data. On macOS the folder is `~/Library/Application Support/Futureproof Studio Assistant/`. Set `STUDIO_ASSISTANT_DATA_DIR` to use another location. Once you use it, re-run the script after every pull. Without Node, the assistant creates the private folder itself and records its path in the ignored `studio-data.local.md` (see `START-HERE.md`).
+3. **Open the folder in your coding agent** and say:
 
    > Set me up.
 
    The assistant interviews you for a few minutes, names itself, records your studio, and checks which tools are connected.
 
-5. **Connect what you want it to reach**, in your client's own settings:
-   - **Ableton Live:** the `AbletonMCP` server is already configured for all three clients. Install its Remote Script in Live and enable it as a Control Surface.
+4. **Connect what you want it to reach**, in your client's own settings:
+   - **Ableton Live:** the `AbletonMCP` server is already configured for all three clients, pinned to a checked version with its anonymous usage tracking and dataset recording off. Say "set up Ableton" and the `ableton-setup` skill installs uv and the Remote Script and walks you through Live's settings.
    - **Google Drive, Docs, Sheets, Gmail, Calendar:** documents, outreach tracking, email drafts, and calendar entries go through your client's Google connectors. This repo stores no Google credentials.
-6. **Optional: event discovery.** Ask the assistant to set up event suggestions. It needs a Google Gemini API key, which you enter yourself with `bin/studio key gemini`.
+5. **Optional: event discovery.** Ask the assistant to set up event suggestions. It needs the extra tools and a Google Gemini API key, which you paste into the private `.env` file yourself (or enter with `bin/studio key gemini`), never into the chat.
 
 ## What a session looks like
 
@@ -41,11 +52,13 @@ Your personal data never lives in this checkout. It sits in a private folder out
 - "Draft a follow-up to the label" reads the outreach Sheet and leaves a draft in Gmail. It never sends.
 - "What does the manual say about keyswitches?" searches your reference shelf and tells you where the answer came from.
 - "Log this session" writes what happened to memory so the next session starts warm.
+- "Help me post about the new track" drafts two or three captions in your voice from real facts and saves them. It never posts.
 
 ## Repo map
 
 | Path | What it is |
 | --- | --- |
+| `START-HERE.md` | First-run guide the AI follows for a new artist. |
 | `AGENTS.md` | The assistant's identity and working rules. `CLAUDE.md` imports it. |
 | `skills/` | Shared skills. Your own skills live in the private folder and win on a name clash. |
 | `bin/studio`, `tools/` | The studio tools and their tests. `bin/studio help` lists every command. |
@@ -54,7 +67,8 @@ Your personal data never lives in this checkout. It sits in a private folder out
 | `instruments/`, `styles/`, `reference/` | READMEs for the three knowledge layers. The contents are yours and private. |
 | `docs/` | Data flow, event discovery, and POD HD notes. |
 | `.claude/`, `.agents/`, `.codex/` | Per-client configuration: the session-start hook, skill links, and MCP servers. |
-| `board/`, `memory/`, `plans/` | Ignored links into your private folder. |
+| `board/`, `memory/`, `plans/` | Ignored links into your private folder (Node setup only). |
+| `studio-data.local.md` | Ignored file naming your private folder (setup without Node). |
 
 ## Clients
 

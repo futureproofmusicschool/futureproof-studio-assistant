@@ -41,3 +41,5 @@ __pycache__/
 CLAUDE.local.md
 !/examples/CLAUDE.local.md
 /.git-personal-terms
+# Names the private data folder when the Node setup (and its links) is not used.
+/studio-data.local.md

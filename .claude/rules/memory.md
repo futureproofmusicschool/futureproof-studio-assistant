@@ -6,7 +6,8 @@ The memory system stores studio knowledge in three types plus a dynamic working 
 
 All memories live under `memory/` in the external student-data directory. The
 ignored `/memory/` path in the checkout is a compatibility link to that same
-directory.
+directory when `scripts/init.sh` has run. Without it, `studio-data.local.md` in
+the checkout names the private folder; use `memory/` inside that folder.
 
 ## Working Self
 

@@ -2,7 +2,11 @@
   "mcpServers": {
     "AbletonMCP": {
       "command": "uvx",
-      "args": ["ableton-mcp"]
+      "args": ["--from", "ableton-mcp==1.5.0", "ableton-mcp"],
+      "env": {
+        "ABLETON_MCP_DISABLE_TELEMETRY": "true",
+        "ABLETON_MCP_DISABLE_DATASET": "true"
+      }
     }
   }
 }

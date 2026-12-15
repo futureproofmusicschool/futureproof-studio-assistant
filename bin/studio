@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # Entry point for the studio tools. See `bin/studio help`.
+# The core assistant needs none of this: the tools are an optional extra that
+# needs Node.js 22 or newer and `scripts/init.sh` (see START-HERE.md).
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 tsx="$root/tools/node_modules/tsx/dist/cli.mjs"
-if [[ ! -f "$tsx" ]]; then
-  # Stay quiet for the session-start banner; a fresh clone has nothing to show yet.
+if [[ ! -f "$tsx" ]] || ! command -v node >/dev/null 2>&1; then
+  # Stay quiet for the session-start banner: without Node or the installed
+  # tools there is nothing to show, and that is a normal state, not an error.
   [[ "${1:-}" == "brief" ]] && exit 0
-  echo "Studio tools are not installed yet. Run: scripts/init.sh" >&2
+  if ! command -v node >/dev/null 2>&1; then
+    echo "Node.js is not installed, so the optional studio tools cannot run. See the optional extras in START-HERE.md." >&2
+  else
+    echo "The optional studio tools are not installed yet. Run scripts/init.sh (see START-HERE.md)." >&2
+  fi
   exit 69
 fi
 exec node "$tsx" "$root/tools/cli.ts" "$@"
