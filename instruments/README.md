@@ -1,8 +1,8 @@
 # instruments/
 
 Documentation for the instruments the composer writes for lives in the external
-student-data directory's `instruments/` folder (`bin/studio where` prints the
-data directory).
+student-data directory's `instruments/` folder (`studio-data.local.md` in the checkout or `bin/studio where`
+names the data directory).
 Use one markdown file per instrument. The filename (without `.md`) is the name
 you use when asking: "write me a groove on the taiko kit" matches `taiko-kit.md`.
 

@@ -1,7 +1,7 @@
 # reference/
 
 The reference shelf lives in the external student-data directory's `reference/`
-folder (`bin/studio where` prints the data directory). Drop full manuals and documentation
+folder (`studio-data.local.md` in the checkout or `bin/studio where` names the data directory). Drop full manuals and documentation
 there — sample libraries, plugins, hardware — and the assistant can search them
 when you ask technical questions.
 

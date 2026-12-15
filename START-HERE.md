@@ -14,7 +14,8 @@ This file is for the AI. The artist has probably never coded. They made an empty
 
 1. The files must sit directly in this folder: `AGENTS.md`, `START-HERE.md`, `skills/`, `examples/`, and the hidden folders `.claude/`, `.agents/`, `.codex/`. If they landed in a subfolder (such as `futureproof-studio-assistant-main/`), move everything, hidden folders included, up into this folder and remove the empty subfolder.
 2. The app read its instructions before these files existed, so read `AGENTS.md` now. It is the assistant's identity and working rules.
-3. If this folder already has `studio-data.local.md` or `CLAUDE.local.md`, setup was done before. Do not repeat Part 1. Ask what they want to do.
+3. **Windows and the Claude Code tab only:** check whether your shell tool is Git Bash or PowerShell. If it is PowerShell (Git for Windows is not installed), the session-start hook in `.claude/settings.json` cannot run and would show a "hook failed" notice at the start of every session. That hook only shows the optional concert banner, so turn it off for this computer: write `.claude/settings.local.json` in this folder containing `{ "disableAllHooks": true }`. If the extra tools are installed later, run the banner command yourself at the start of a session, as `AGENTS.md` says.
+4. If this folder already has `studio-data.local.md` or `CLAUDE.local.md`, setup was done before. Do not repeat Part 1. Ask what they want to do.
 
 ## Part 1: The core assistant (no installs)
 
@@ -95,7 +96,6 @@ If they say yes:
 4. **Check it.** Run `bin/studio help` (Windows: the `node` form above) and confirm it lists commands.
 5. **Concert suggestions only: the Gemini key.** Explain that the key comes from Google at https://aistudio.google.com/apikey, that any usage cost is billed by Google to their account (they can check the limits there), and that the key must never go in the chat. Make sure the file `.env` exists in the private folder with the line `GEMINI_API_KEY=`, then open that file in the computer's text editor (Mac: `open -e "<private folder>/.env"`; Windows: `notepad "<private folder>\.env"`). Ask the artist to paste the key right after the `=`, save, and close the editor. Never read the key back or print the file. Then follow `skills/events/SKILL.md`.
 
-## Windows notes
+## On Windows
 
-- In Claude's Code tab on Windows, the session-start hook in `.claude/settings.json` runs with Git Bash. If Git for Windows is not installed, the app runs it in PowerShell instead, where it fails and may show a "hook failed" notice at the start of each session. The hook only shows the concert banner, so it is safe to turn off: write `.claude/settings.local.json` in this folder containing `{ "disableAllHooks": true }`. If the extra tools are installed, run the banner command yourself at the start of a session instead, as `AGENTS.md` says.
-- Use full paths with drive letters. Quote any path with spaces.
+Use full paths with drive letters, and quote any path with spaces.

@@ -62,7 +62,7 @@ Ask the artist to do this, one line at a time:
 4. Set that row's **Input** and **Output** to **None**.
 5. Close Settings.
 
-Then they quit this AI app completely and open it again on this folder, so the app starts the server. In Claude, approve the `AbletonMCP` server when asked. In ChatGPT, trust the folder if asked.
+Then they quit this AI app completely and open it again on this folder, so the app starts the server. In Claude, approve the `AbletonMCP` server when asked. In ChatGPT, trust the folder if asked. Before they quit, tell them what to type in the new chat: "Continue the Ableton setup." Then pick up at step 5.
 
 ## 5. Before the first test
 
@@ -79,7 +79,9 @@ Call the AbletonMCP `get_session_info` tool and tell the artist the tempo it rep
 
 ## If it does not work
 
-- **The app shows no AbletonMCP tools, or says the server failed to start.** Usually the app cannot find `uvx` yet. Quit and reopen the app; on Mac, logging out and back in also refreshes the path. If it still fails, tell the artist plainly and offer to set the full path to `uvx` in that app's own per-user MCP settings rather than in this folder's files, because the full path contains the computer's user name.
+- **The app shows no AbletonMCP tools, or says the server failed to start.** Usually the app cannot find `uvx` yet. Quit and reopen the app; on Mac, logging out and back in also refreshes the path. If it still fails, the server needs the full path to `uvx` (Mac: `/Users/<name>/.local/bin/uvx`; Windows: `C:\Users\<name>\.local\bin\uvx.exe`). That path contains the computer's user name, so keep it out of this folder's files where you can:
+  - **Claude:** if the `claude` command is available, run it from this folder: `claude mcp add-json AbletonMCP '<the server entry from .mcp.json, with the full uvx path as "command">' --scope local`. A local-scope server is stored in your home folder, outside this folder, and wins over `.mcp.json` because it has the same name. If the `claude` command is not available, tell the artist and stop here.
+  - **ChatGPT (Codex):** this folder's `.codex/config.toml` wins over the per-user `~/.codex/config.toml` for a server of the same name, so a per-user fix does nothing. Ask the artist whether to put the full path in this folder's `.codex/config.toml`. If they agree, tell them that file now contains their user name and must not be shared or published.
 - **The tools appear but every call fails to connect.** Live is closed, or AbletonMCP is not selected as a Control Surface. Go back to step 4.
 - **Calls time out.** Ask for smaller steps.
 - Still stuck: restart Live and the app, then try once more. Do not loop. Say what you tried.
