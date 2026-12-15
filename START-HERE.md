@@ -83,7 +83,7 @@ These need Node.js, a free program for running small JavaScript tools. Offer the
 - **A searchable shelf of manuals** for their gear and software.
 - **MIDI file analysis** (key and chords of a `.mid` file), and helpers for a Line 6 POD HD and other hardware.
 
-What it costs: the Node.js installer from nodejs.org is about 90 MB on Mac and about 32 MB on Windows (version 22 checked December 2026). The tools then download their own packages into `tools/node_modules` in this folder. Ask before each download.
+What it costs: the Node.js installer from nodejs.org is about 90 MB on Mac and about 32 MB on Windows (version 22 checked December 2026). The tools then download their own packages into `tools/node_modules` in this folder, about 130 MB on disk (measured on a Mac). Ask before each download.
 
 If they say yes:
 
