@@ -23,6 +23,7 @@ while IFS= read -r path; do
     voice/prompt.md|voice/transcripts|voice/transcripts/*|\
     .claude/rules/studio-context.md|.claude/rules/*.local.md|.claude/skills|.claude/skills/*|\
     CLAUDE.local.md|.git-personal-terms|studio-data.local.md|\
+    .mcp.json|.codex/config.toml|.agents/mcp_config.json|\
     .env|.env.*|*/.env|*/.env.*)
       case "$path" in
         outbox/README.md|instruments/README.md|instruments/example-percussion.md|\

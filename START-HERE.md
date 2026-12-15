@@ -12,10 +12,9 @@ This file is for the AI. The artist has probably never coded. They made an empty
 
 ## Step 0: Check the download
 
-1. The files must sit directly in this folder: `AGENTS.md`, `START-HERE.md`, `skills/`, `examples/`, and the hidden folders `.claude/`, `.agents/`, `.codex/`. If they landed in a subfolder (such as `futureproof-studio-assistant-main/`), move everything, hidden folders included, up into this folder and remove the empty subfolder.
+1. The files must sit directly in this folder: `AGENTS.md`, `START-HERE.md`, `skills/`, `examples/`, and the hidden folder `.claude/`. If they landed in a subfolder (such as `futureproof-studio-assistant-main/`), move everything, hidden files and folders included, up into this folder and remove the empty subfolder.
 2. The app read its instructions before these files existed, so read `AGENTS.md` now. It is the assistant's identity and working rules.
-3. **Windows and the Claude Code tab only:** check whether your shell tool is Git Bash or PowerShell. If it is PowerShell (Git for Windows is not installed), the session-start hook in `.claude/settings.json` cannot run and would show a "hook failed" notice at the start of every session. That hook only shows the optional concert banner, so turn it off for this computer: write `.claude/settings.local.json` in this folder containing `{ "disableAllHooks": true }`. If the extra tools are installed later, run the banner command yourself at the start of a session, as `AGENTS.md` says.
-4. If this folder already has `studio-data.local.md` or `CLAUDE.local.md`, setup was done before. Do not repeat Part 1. Ask what they want to do.
+3. If this folder already has `studio-data.local.md` or `CLAUDE.local.md`, setup was done before. Do not repeat Part 1. Ask what they want to do.
 
 ## Part 1: The core assistant (no installs)
 
@@ -74,7 +73,7 @@ Then say: next time, open this same folder and start a new chat. The app then lo
 
 ## Part 2 (optional): Control Ableton Live
 
-Ask whether they use Ableton Live and want the assistant to read and edit their Live Set. If yes, follow `skills/ableton-setup/SKILL.md`. If no, skip it. If the app later asks whether to allow a server called `AbletonMCP`, it is fine to decline until they want this.
+Ask whether they use Ableton Live and want the assistant to read and edit their Live Set. If yes, follow `skills/ableton-setup/SKILL.md`. If no, skip it. Nothing about Ableton is switched on until that skill runs.
 
 ## Part 3 (optional): Extra tools
 
@@ -91,10 +90,16 @@ If they say yes:
 1. **Check for Node.** Run `node --version`. Version 22 or newer is enough; skip to step 3.
 2. **Install Node.** Download the LTS installer from https://nodejs.org (the official site only), open it, and tell the artist to click through it. On Mac the installer asks for the computer's password in its own window; that is normal. Afterwards, check `node --version` again. If the app cannot find it yet, quit and reopen the app.
 3. **Install the tools.**
-   - **Mac:** run `bash scripts/init.sh` yourself. It installs the tools and links the private folder into this folder at familiar paths. It uses the same private folder you created and never overwrites a file in it.
+   - **Mac:** run `bash scripts/init.sh` yourself. It installs the tools and links the private folder into this folder at familiar paths. It uses the same private folder you created and never overwrites a file in it. It also copies the Ableton server configs from `examples/mcp/` into place. If the artist skipped Part 2, tell them the app may ask about a server called `AbletonMCP` next time, and that saying no is fine.
    - **Windows:** run `npm install --prefix tools --no-audit --no-fund`. Do not run `scripts/init.sh`: its links need special Windows permissions, and `studio-data.local.md` already does that job. Wherever an instruction says `bin/studio <command>`, run `node tools/node_modules/tsx/dist/cli.mjs tools/cli.ts <command>` instead, from this folder.
 4. **Check it.** Run `bin/studio help` (Windows: the `node` form above) and confirm it lists commands.
 5. **Concert suggestions only: the Gemini key.** Explain that the key comes from Google at https://aistudio.google.com/apikey, that any usage cost is billed by Google to their account (they can check the limits there), and that the key must never go in the chat. Make sure the file `.env` exists in the private folder with the line `GEMINI_API_KEY=`, then open that file in the computer's text editor (Mac: `open -e "<private folder>/.env"`; Windows: `notepad "<private folder>\.env"`). Ask the artist to paste the key right after the `=`, save, and close the editor. Never read the key back or print the file. Then follow `skills/events/SKILL.md`.
+
+## Checkpoints
+
+The artist may learn to say "Save a checkpoint of this project" and "Go back to the last checkpoint". Follow "Checkpoints" in `AGENTS.md`: a checkpoint is a local Git commit in this folder (you set up Git here the first time, with a placeholder name, never their real one), and going back restores the last one after they say yes. Nothing is uploaded.
+
+Tell them plainly, the first time: checkpoints cover this project folder only. Their private notes folder (memory, board, the assistant's name) is outside it, so a checkpoint does not save it and going back does not change it. Offer to copy the private folder to a dated backup folder they choose, whenever they want one.
 
 ## On Windows
 

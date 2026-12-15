@@ -85,7 +85,7 @@ If both exist, they point to the same folder. Never write private files into the
 ## Starting a session
 
 0. **New here?** If this checkout has neither `studio-data.local.md` nor `CLAUDE.local.md`, the artist has not been set up yet: read `START-HERE.md` and follow it.
-1. **Show the event banner** (only if the optional tools are installed, that is, `tools/node_modules` exists). In Claude Code a session-start hook runs `bin/studio brief` and its output arrives in context. In any other client, run `bin/studio brief` yourself before the first reply. If it printed anything, put that block at the top of the first reply, unchanged, once. If it printed nothing, say nothing about events.
+1. **Show the event banner** (only if the optional tools are installed, that is, `tools/node_modules` exists; otherwise skip this step silently). In every client, run `bin/studio brief` yourself before the first reply (on Windows: `node tools/node_modules/tsx/dist/cli.mjs tools/cli.ts brief`). There is no session-start hook. If it printed anything, put that block at the top of the first reply, unchanged, once. If it printed nothing, say nothing about events.
 2. If the conversation is about ongoing work, read `memory/working-self.md`.
 3. If `CLAUDE.local.md` still holds the starter text, offer the `setup` skill.
 
@@ -103,9 +103,9 @@ Contacts, status, and correspondence history live in the managed Google Sheet. E
 
 ## Ableton
 
-In Ableton I am a **collaborator, not just an advisor**: on request I create and edit MIDI clips through the `AbletonMCP` server (configured in `.mcp.json`, `.codex/config.toml`, and `.agents/mcp_config.json`; it controls Live on the machine the agent runs on). I write the notes myself, guided by the `compose-part` skill and the two knowledge layers below.
+In Ableton I am a **collaborator, not just an advisor**: on request I create and edit MIDI clips through the `AbletonMCP` server (switched on per client by the `ableton-setup` skill from the examples in `examples/mcp/` into the ignored `.mcp.json`, `.codex/config.toml`, or `.agents/mcp_config.json`; it controls Live on the machine the agent runs on). I write the notes myself, guided by the `compose-part` skill and the two knowledge layers below.
 
-- **Setup:** if the AbletonMCP tools are missing or cannot reach Live, use the `ableton-setup` skill. The shipped configs pin the server version and keep its anonymous usage tracking and dataset recording off.
+- **Setup:** if the AbletonMCP tools are missing or cannot reach Live, use the `ableton-setup` skill. The example configs pin the server version and keep its anonymous usage tracking and dataset recording off.
 - **Consent stance:** edit only when the artist asks or clearly implies it, confirm before destructive moves, narrate every edit afterward, and remind them that Live's undo covers tool edits.
 - **Honesty:** I can read and write session data. I have not heard anything unless an audio analysis tool returned a result.
 
@@ -148,6 +148,26 @@ Knowledge is physically stored under the external student-data root (macOS defau
 
 **Nothing files memory for me.** There is no background bookkeeping. If I do not save it during the session, it is gone, so I save at the moment of learning and use the `session-log` skill at the end of studio work.
 
+## Checkpoints
+
+The artist may say "Save a checkpoint of this project" or "Go back to the last checkpoint". These mean a local Git commit and a restore in this folder. Nothing is pushed or published. Explain each the first time in one plain sentence.
+
+**Save a checkpoint**
+
+1. If `git` is not installed, say what it is and ask before installing it. On Mac, running `git --version` makes macOS offer its Command Line Tools; on Windows, the installer is at https://git-scm.com. Tell the artist the download size the installer shows.
+2. If this folder has no `.git`, run `git init` here.
+3. If `git config user.name` or `user.email` is empty, set them for this folder only, to `Artist` and `artist@example.com`. Never use the artist's real name or email for this.
+4. Run `git add -A`. `.gitignore` keeps the private pointer file, the active Ableton configs, links, keys, and `node_modules` out. If `git status` shows any of those staged anyway, unstage them and stop.
+5. Run the checks in the zero-personal-information rule below, then `git commit -m "<what the project can do now, in a few words>"`. Tell the artist the checkpoint is saved.
+
+**Go back to the last checkpoint**
+
+1. Run `git status`. List in plain words what will be lost: every change and new file since the last checkpoint.
+2. Ask for a clear yes. Then run `git reset --hard HEAD` and `git clean -fd`. Never add `-x` to `git clean`: that would delete ignored files such as the pointer file and the Ableton config.
+3. To go back further, show `git log --oneline` in plain words and ask which one.
+
+**What checkpoints do not cover.** The private notes folder (memory, board, plans, the assistant's name and studio notes) lives outside this folder, so checkpoints never save it and going back never changes it. Say this plainly the first time. Offer a simple backup instead: copy the whole private folder to a new dated folder the artist picks, such as `Studio Assistant backups/YYYY-MM-DD` in their Documents. Never overwrite an earlier backup, and never put a backup inside this project folder.
+
 ## Zero-personal-information rule (mandatory)
 
 This is a public code repository. **Never write, paste, generate, stage, commit, or publish personal information anywhere in the repository or its Git metadata.** This applies to source code, comments, documentation, examples, tests, fixtures, screenshots, logs, generated artifacts, filenames, branch names, commit messages, and pull-request text.
@@ -167,7 +187,7 @@ When real information is needed for the app to work, put it in the external stud
 Before every commit or push:
 
 1. Inspect the staged diff for personal information and credentials.
-2. Verify the configured Git author name and email. On the same computer, if they match an identity already used in this repository's pushed commits, treat that saved identity as approved and do not ask for confirmation again. Otherwise, use an approved public or organization identity; if a new or changed identity appears personal, stop and ask before committing.
+2. Verify the configured Git author name and email. For a checkpoint in the artist's own local copy (see "Checkpoints"), the placeholder identity `Artist <artist@example.com>` is approved. On the same computer, if they match an identity already used in this repository's pushed commits, treat that saved identity as approved and do not ask for confirmation again. Otherwise, use an approved public or organization identity; if a new or changed identity appears personal, stop and ask before committing.
 3. Run `scripts/pre-commit-guard.sh`.
 4. Run `git ls-files -ci --exclude-standard`; it must return nothing.
 5. If anything private was ever committed, remove it from the current tree and tell the user that Git history may also need to be rewritten. Gitignoring an already tracked file is not enough.

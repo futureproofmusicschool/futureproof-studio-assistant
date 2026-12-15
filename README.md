@@ -40,7 +40,7 @@ Your personal data never lives in this checkout. It sits in a private folder out
    The assistant interviews you for a few minutes, names itself, records your studio, and checks which tools are connected.
 
 4. **Connect what you want it to reach**, in your client's own settings:
-   - **Ableton Live:** the `AbletonMCP` server is already configured for all three clients, pinned to a checked version with its anonymous usage tracking and dataset recording off. Say "set up Ableton" and the `ableton-setup` skill installs uv and the Remote Script and walks you through Live's settings.
+   - **Ableton Live:** say "set up Ableton". The `ableton-setup` skill installs uv, switches on the `AbletonMCP` server for your client from `examples/mcp/` (pinned to a checked version, with its anonymous usage tracking and dataset recording off), installs the Remote Script, and walks you through Live's settings. `scripts/init.sh` also restores any missing config from those examples and never overwrites one.
    - **Google Drive, Docs, Sheets, Gmail, Calendar:** documents, outreach tracking, email drafts, and calendar entries go through your client's Google connectors. This repo stores no Google credentials.
 5. **Optional: event discovery.** Ask the assistant to set up event suggestions. It needs the extra tools and a Google Gemini API key, which you paste into the private `.env` file yourself (or enter with `bin/studio key gemini`), never into the chat.
 
@@ -66,15 +66,18 @@ Your personal data never lives in this checkout. It sits in a private folder out
 | `examples/` | Starter copies of the private files. |
 | `instruments/`, `styles/`, `reference/` | READMEs for the three knowledge layers. The contents are yours and private. |
 | `docs/` | Data flow, event discovery, and POD HD notes. |
-| `.claude/`, `.agents/`, `.codex/` | Per-client configuration: the session-start hook, skill links, and MCP servers. |
+| `.claude/`, `.agents/`, `.codex/` | Per-client folders: the memory rule, skill links, and the active (ignored) MCP config once Ableton is set up. |
+| `examples/mcp/` | The AbletonMCP config for each client. The `ableton-setup` skill or `scripts/init.sh` copies the right one into place. |
 | `board/`, `memory/`, `plans/` | Ignored links into your private folder (Node setup only). |
 | `studio-data.local.md` | Ignored file naming your private folder (setup without Node). |
 
 ## Clients
 
-- **Claude Code** reads `CLAUDE.md`, loads skills from `.claude/skills/`, and runs the session-start hook in `.claude/settings.json`, which shows the event banner.
-- **Google Antigravity** reads `AGENTS.md`, loads skills from `.agents/skills/`, and reads MCP servers from `.agents/mcp_config.json`. It runs `bin/studio brief` itself at the start of a session, as `AGENTS.md` instructs.
+- **Claude Code** reads `CLAUDE.md`, loads skills from `.claude/skills/`, and reads MCP servers from `.mcp.json`.
+- **Google Antigravity** reads `AGENTS.md`, loads skills from `.agents/skills/`, and reads MCP servers from `.agents/mcp_config.json`.
 - **Codex** reads `AGENTS.md` and `.codex/config.toml`, and follows the skill files directly.
+
+Every client runs `bin/studio brief` itself at the start of a session when the extra tools are installed, as `AGENTS.md` instructs. There is no session-start hook. The MCP config files are not tracked; they are copied from `examples/mcp/` when Ableton is set up.
 
 ## Privacy
 

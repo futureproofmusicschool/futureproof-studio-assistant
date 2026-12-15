@@ -1,5 +1,5 @@
 # Codex uses project-scoped MCP configuration from this file after the repo is trusted.
-# Keep this server definition aligned with the Claude Code equivalent in ../.mcp.json.
+# Copied to .codex/config.toml by the ableton-setup skill or scripts/init.sh. Keep it aligned with claude-code.mcp.json.
 # Pinned to the ableton-mcp version the ableton-setup skill was checked against.
 # Both switches keep the server's anonymous usage tracking and dataset recording off.
 [mcp_servers.AbletonMCP]

@@ -233,6 +233,26 @@ function linkPublicSkills() {
   }
 }
 
+/**
+ * The AbletonMCP client configs used to be tracked. They are now examples, so a
+ * new user is not asked to approve a server they never set up. Existing users
+ * re-run this script after every pull: recreate each active config from its
+ * example when it is missing, and never touch one that exists.
+ */
+function restoreMcpConfigs() {
+  const configs = [
+    ["examples/mcp/claude-code.mcp.json", ".mcp.json"],
+    ["examples/mcp/codex-config.toml", path.join(".codex", "config.toml")],
+    ["examples/mcp/antigravity-mcp_config.json", path.join(".agents", "mcp_config.json")],
+  ];
+  for (const [example, active] of configs) {
+    const target = repoPath(active);
+    if (fs.existsSync(target) || !fs.existsSync(repoPath(example))) continue;
+    ensureParent(target);
+    fs.copyFileSync(repoPath(example), target);
+  }
+}
+
 fs.mkdirSync(DATA_ROOT, { recursive: true });
 try {
   fs.chmodSync(DATA_ROOT, 0o700);
@@ -269,5 +289,7 @@ for (const relative of ["assistant.json", "settings.json", "ableton-hosts.json",
     if (error.code !== "ENOENT") throw error;
   }
 }
+
+restoreMcpConfigs();
 
 console.log(`student data: ${DATA_ROOT}`);

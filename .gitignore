@@ -43,3 +43,8 @@ CLAUDE.local.md
 /.git-personal-terms
 # Names the private data folder when the Node setup (and its links) is not used.
 /studio-data.local.md
+# Active AbletonMCP configs. Copies of examples/mcp/, made by the ableton-setup
+# skill or scripts/init.sh, and they may hold a machine-specific uvx path.
+/.mcp.json
+/.codex/config.toml
+/.agents/mcp_config.json

@@ -30,17 +30,19 @@ Ask whether to go ahead.
 
 Source: https://docs.astral.sh/uv/getting-started/installation/
 
-## 2. The server settings
+## 2. Turn on the server for this app
 
-They are already in this folder. Do not add the server anywhere else.
+Nothing is switched on until this step, so a new folder never asks about a server the artist did not want. Copy the example for the app you are running in. If the active file already exists, do not overwrite it: compare it with the example and say if it differs.
 
-- **Claude desktop app, Code tab:** `.mcp.json`
-- **ChatGPT desktop app, Codex:** `.codex/config.toml` (Codex reads it once the folder is trusted)
-- **Google Antigravity:** `.agents/mcp_config.json`
+| App | Copy this example | To this file in this folder |
+| --- | --- | --- |
+| Claude desktop app, Code tab (Claude Code) | `examples/mcp/claude-code.mcp.json` | `.mcp.json` |
+| ChatGPT desktop app, Codex (or the Codex CLI) | `examples/mcp/codex-config.toml` | `.codex/config.toml` |
+| Google Antigravity | `examples/mcp/antigravity-mcp_config.json` | `.agents/mcp_config.json` |
 
-Each one runs `uvx --from ableton-mcp==1.5.0 ableton-mcp` with both privacy switches above set to `true`. If the artist ever copies the server into another app's settings, copy the `env` lines too.
+Each one runs `uvx --from ableton-mcp==1.5.0 ableton-mcp` with both privacy switches above set to `true`. The active files are ignored by Git. Codex reads its file only once the folder is trusted. If the artist ever copies the server into another app's settings, copy the `env` lines too.
 
-Only one AI app should talk to Live at a time. Do not also add AbletonMCP to Claude's chat settings (`claude_desktop_config.json`) or run two apps on it at once.
+Only one AI app should talk to Live at a time. Set it up in the one app they use with Live. Do not also add AbletonMCP to Claude's chat settings (`claude_desktop_config.json`).
 
 ## 3. Install the Remote Script
 
@@ -79,9 +81,7 @@ Call the AbletonMCP `get_session_info` tool and tell the artist the tempo it rep
 
 ## If it does not work
 
-- **The app shows no AbletonMCP tools, or says the server failed to start.** Usually the app cannot find `uvx` yet. Quit and reopen the app; on Mac, logging out and back in also refreshes the path. If it still fails, the server needs the full path to `uvx` (Mac: `/Users/<name>/.local/bin/uvx`; Windows: `C:\Users\<name>\.local\bin\uvx.exe`). That path contains the computer's user name, so keep it out of this folder's files where you can:
-  - **Claude:** if the `claude` command is available, run it from this folder: `claude mcp add-json AbletonMCP '<the server entry from .mcp.json, with the full uvx path as "command">' --scope local`. A local-scope server is stored in your home folder, outside this folder, and wins over `.mcp.json` because it has the same name. If the `claude` command is not available, tell the artist and stop here.
-  - **ChatGPT (Codex):** this folder's `.codex/config.toml` wins over the per-user `~/.codex/config.toml` for a server of the same name, so a per-user fix does nothing. Ask the artist whether to put the full path in this folder's `.codex/config.toml`. If they agree, tell them that file now contains their user name and must not be shared or published.
+- **The app shows no AbletonMCP tools, or says the server failed to start.** Usually the app cannot find `uvx` yet. Quit and reopen the app; on Mac, logging out and back in also refreshes the path. If it still fails, replace `uvx` in the active config file from step 2 with its full path (Mac: `/Users/<name>/.local/bin/uvx`; Windows: `C:\Users\<name>\.local\bin\uvx.exe`), then restart the app. The active file is ignored by Git, so the user name in that path stays on this computer. Never put the full path in the files in `examples/mcp/`.
 - **The tools appear but every call fails to connect.** Live is closed, or AbletonMCP is not selected as a Control Surface. Go back to step 4.
 - **Calls time out.** Ask for smaller steps.
 - Still stuck: restart Live and the app, then try once more. Do not loop. Say what you tried.
