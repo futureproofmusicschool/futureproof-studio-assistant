@@ -4,9 +4,11 @@ The memory system stores studio knowledge in three types plus a dynamic working 
 
 ## Location
 
-All memories live under `memory/` in the external student-data directory. The
-ignored `/memory/` path in the checkout is a compatibility link to that same
-directory.
+All memories live under `memory/` in the artist's private data folder:
+`my-studio/memory/` for new artists, or an existing external folder (the full
+order is under "Where the private files are" in `AGENTS.md`). If
+`scripts/init.sh` has run, the ignored `/memory/` path in the checkout is a link
+to that same directory.
 
 ## Working Self
 

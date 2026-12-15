@@ -48,7 +48,7 @@ Three additional generated probes verified Stereo Delay independent left/right s
 
 Four earlier generated presets also passed editor import/export with **no differences outside their names**: a serial amp/effects chain, an encoding probe, a lower-path probe, and an app-generated dual-amp chain with separate cabinets and branch effects. Save As changes the embedded name; comparisons report that separately rather than ignoring all differences. Hardware memory and audible response were not tested. The editor's full 512-preset bundle was restored and matched its original backup byte for byte.
 
-The raw corpus, SHA-256 evidence, bundle backup, recipes and atlas belong in the external data root under `pod-hd/mapping/`, never in the public checkout. `research-2026-09-20/evidence.json` records controlled pairs and failed/ambiguous experiments are not promoted by filename alone. `coverage-final.json` records the effective sweeps, corrected probe selection, final chain checks and hashes. `restoration-after-sweep.json` records the final backup equality.
+The raw corpus, SHA-256 evidence, bundle backup, recipes and atlas belong in the private data folder under `pod-hd/mapping/`, never in the public checkout. `research-2026-09-20/evidence.json` records controlled pairs and failed/ambiguous experiments are not promoted by filename alone. `coverage-final.json` records the effective sweeps, corrected probe selection, final chain checks and hashes. `restoration-after-sweep.json` records the final backup equality.
 
 ## Reproduce the research
 
@@ -62,7 +62,7 @@ python3 scripts/pod-hd/assemble.py /private/path/template.hbe /private/path/atla
 python3 -m unittest discover -s scripts/pod-hd -p 'test_*.py'
 ```
 
-Atlas and output creation refuse existing destinations. Install the private atlas at the external data root's `pod-hd/mapping/atlas.json`. Both the standalone Python writer and app TypeScript writer use the same recipe format; their encoding probe outputs were identical.
+Atlas and output creation refuse existing destinations. Install the private atlas at the private data folder's `pod-hd/mapping/atlas.json`. Both the standalone Python writer and app TypeScript writer use the same recipe format; their encoding probe outputs were identical.
 
 ## App usage and recipe contract
 

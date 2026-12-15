@@ -1,6 +1,6 @@
 # POD HD Bean workflow
 
-`bin/studio pod import <file.hbe>` stores `.hbe` templates, and the assistant's immutable variations, in the external data root's `pod-hd/` directory. Each variation records its parent and SHA-256. Ask the assistant to “make a POD HD variation with 25 percent drive.” The `bin/studio pod` tools can list and read presets, create variations, and request that the installed macOS editor open them (`bin/studio pod help`).
+`bin/studio pod import <file.hbe>` stores `.hbe` templates, and the assistant's immutable variations, in the private data folder's `pod-hd/` directory. Each variation records its parent and SHA-256. Ask the assistant to “make a POD HD variation with 25 percent drive.” The `bin/studio pod` tools can list and read presets, create variations, and request that the installed macOS editor open them (`bin/studio pod help`).
 
 ## Transfer
 

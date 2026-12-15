@@ -9,7 +9,7 @@ The managed Google Sheet is the single source of truth for who the artist is con
 
 ## Where things are
 
-`workspace.json` in the private data folder (`bin/studio where`) records the managed locations: `folderId` for the Drive folder that holds the artist's documents and `spreadsheetId` for the outreach Sheet. Read it first.
+`workspace.json` in the private data folder (see "Where the private files are" in `AGENTS.md`) records the managed locations: `folderId` for the Drive folder that holds the artist's documents and `spreadsheetId` for the outreach Sheet. Read it first.
 
 If it is missing, search Drive for an existing studio folder and outreach Sheet before creating anything. Create new ones only with the artist's ok, then write the ids to `workspace.json`.
 

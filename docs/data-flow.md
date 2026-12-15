@@ -6,7 +6,7 @@ database, and no local server.
 
 ## What stays on the computer
 
-In the external private-data directory, outside the checkout:
+In the private data folder (`my-studio/` inside the checkout for new artists, git-ignored and blocked by the pre-commit guard; an existing external folder for earlier users):
 
 - the task board (`board/board.md`);
 - assistant memory, plans, the reference shelf, and instrument and style notes;
@@ -48,7 +48,10 @@ or conversations is included.
 ## What is sent to Ableton
 
 The `AbletonMCP` server talks to Live on the same machine. Session data read
-through it enters the conversation like any other tool result.
+through it enters the conversation like any other tool result. The server has
+its own anonymous usage tracking and an optional dataset recording feature.
+Every config this repository ships sets `ABLETON_MCP_DISABLE_TELEMETRY=true`
+and `ABLETON_MCP_DISABLE_DATASET=true`, so both stay off.
 
 ## Deletion
 

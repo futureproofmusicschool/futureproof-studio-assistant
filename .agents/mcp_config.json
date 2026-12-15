@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "AbletonMCP": {
-      "command": "uvx",
-      "args": ["ableton-mcp"]
-    }
-  }
-}

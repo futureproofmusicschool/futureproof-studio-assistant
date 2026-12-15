@@ -16,7 +16,10 @@ import { fileURLToPath } from "node:url";
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 import runtimeConfig from "../tools/lib/runtime/config.js";
-const DATA_ROOT = runtimeConfig.defaultDataRoot();
+const { path: DATA_ROOT, source: DATA_SOURCE } = runtimeConfig.resolveDataRoot();
+// Measured before this run creates anything, so a brand-new folder never counts as an upgrade.
+const DATA_EXISTED = runtimeConfig.hasData(DATA_ROOT);
+const WANTS_ABLETON_CONFIG = process.argv.includes("--ableton-config");
 
 function repoPath(relative) {
   return path.join(REPO_ROOT, relative);
@@ -233,6 +236,30 @@ function linkPublicSkills() {
   }
 }
 
+/**
+ * The AbletonMCP client configs used to be tracked. They are now examples, so a
+ * new user is not asked to approve a server they never set up (the
+ * ableton-setup skill creates the one they need). Restore them only for an
+ * existing user upgrading from a version that shipped them, recognized by a
+ * private folder outside the checkout that already held data, or when asked
+ * with --ableton-config. Never touch a config that exists.
+ */
+function restoreMcpConfigs() {
+  const upgrading = DATA_SOURCE !== "in-checkout" && DATA_EXISTED;
+  if (!upgrading && !WANTS_ABLETON_CONFIG) return;
+  const configs = [
+    ["examples/mcp/claude-code.mcp.json", ".mcp.json"],
+    ["examples/mcp/codex-config.toml", path.join(".codex", "config.toml")],
+    ["examples/mcp/antigravity-mcp_config.json", path.join(".agents", "mcp_config.json")],
+  ];
+  for (const [example, active] of configs) {
+    const target = repoPath(active);
+    if (fs.existsSync(target) || !fs.existsSync(repoPath(example))) continue;
+    ensureParent(target);
+    fs.copyFileSync(repoPath(example), target);
+  }
+}
+
 fs.mkdirSync(DATA_ROOT, { recursive: true });
 try {
   fs.chmodSync(DATA_ROOT, 0o700);
@@ -269,5 +296,7 @@ for (const relative of ["assistant.json", "settings.json", "ableton-hosts.json",
     if (error.code !== "ENOENT") throw error;
   }
 }
+
+restoreMcpConfigs();
 
 console.log(`student data: ${DATA_ROOT}`);

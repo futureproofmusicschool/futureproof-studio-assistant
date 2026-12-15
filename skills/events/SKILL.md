@@ -21,7 +21,7 @@ A background job searches public listings with the artist's own Gemini key, fetc
 ## Setting it up
 
 1. Ask for the search area, a time zone, and what they want to hear live. Interests work best as a short paragraph of specifics: scenes, instruments, named artists and venues, and what to exclude.
-2. The scan needs a Gemini API key. Ask the artist to run `bin/studio key gemini` in a terminal. Never take a key in chat.
+2. The scan needs a Gemini API key in the private `.env` file. If it is not there yet, follow step 5 of Part 3 in `START-HERE.md`: open that file in the artist's text editor and let them paste the key and save. Never take a key in chat, and never print the file.
 3. Save the settings with `events set ... enabled=true`.
 4. Ask before turning on the scheduled scan. `events background on` installs a per-user launchd job on macOS that checks hourly and scans when one is due. Without it, the banner still refreshes stale picks in the background whenever a session starts.
 5. Run the first scan and show the result.

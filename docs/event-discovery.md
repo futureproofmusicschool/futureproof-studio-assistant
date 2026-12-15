@@ -1,8 +1,8 @@
 # Event discovery
 
 A personal concert search that shows up as a short banner at the start of each
-session. Configuration, picks, and logs live in `events/` under the external
-student-data directory. No personal search profile is shipped in the public
+session. Configuration, picks, and logs live in `events/` in the private
+data folder. No personal search profile is shipped in the public
 repository. New installations start with discovery off.
 
 ## What it does
@@ -26,9 +26,8 @@ listing before going.
 ## The banner
 
 `bin/studio brief` prints the next three saved picks and the last scan date. In
-Claude Code a session-start hook (`.claude/settings.json`) runs it and the
-assistant opens its first reply with the result. In other clients `AGENTS.md`
-tells the assistant to run it before the first reply. The command returns
+every client, `AGENTS.md` tells the assistant to run it before the first reply
+and open that reply with the result. There is no session-start hook. The command returns
 immediately; if the saved picks are stale it starts a scan in the background,
 so the *next* session sees fresh results. It prints nothing when discovery is
 off.
@@ -68,7 +67,7 @@ that runs `bin/studio events run` hourly while the artist is signed in. The
 command exits at once unless a scan is due. It does not wake a sleeping Mac;
 it catches up after wake. `background off` removes it.
 
-The plist and its log live in the external `events/` directory; only a symlink
+The plist and its log live in the private `events/` directory; only a symlink
 with a generic service name lives in `~/Library/LaunchAgents/`. The installer
 never touches an unrelated service. A cross-process lock keeps a scheduled
 scan and a session-start refresh from overlapping, and state writes are atomic
