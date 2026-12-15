@@ -9,8 +9,8 @@ Goal: after one short conversation, this checkout behaves like the artist's own 
 
 ## Before you start
 
-1. Make sure the private folder exists: either the checkout has links such as `memory/` (from `scripts/init.sh`) or a `studio-data.local.md` file naming the folder. If neither, create it first as Part 1 of `START-HERE.md` describes. No installs are needed for this skill.
-2. Read `CLAUDE.local.md`, `.claude/rules/studio-context.md`, and `memory/working-self.md`. If they already hold real content, this is a refresh: ask only about what is missing or stale.
+1. Find the private folder ("Where the private files are" in `AGENTS.md`; for a new artist it is `my-studio/` in this folder). If it has no `CLAUDE.local.md` yet, create the starter files first as Part 1 of `START-HERE.md` describes. No installs are needed for this skill.
+2. Read `CLAUDE.local.md`, `.claude/rules/studio-context.md`, and `memory/working-self.md`. If they already hold real content, this is a refresh: ask only about what is missing or stale. If `CLAUDE.local.md` still holds the starter text but other files already have answers, an earlier setup was interrupted: pick up where it stopped instead of starting over.
 
 ## The interview
 
@@ -21,10 +21,13 @@ Ask in small batches, conversationally. Do not present a form.
 3. **Current work.** What is in progress, what does finished look like, what is the next deadline?
 4. **Where help is wanted.** Making music in the DAW, releasing and promotion, staying organized, finding collaborators. Record what they do *not* want help with too.
 5. **The studio.** DAW and version, main instruments and libraries, hardware, monitoring.
+6. **Voice.** How the assistant should talk (a relaxed collaborator, dry and technical, blunt coach), and in one sentence what they want it for.
 
 ## What to write
 
-- `CLAUDE.local.md`: the assistant's name, who the artist is, working agreements. Replace the starter text.
+Save each batch of answers as soon as you have it, so an interrupted setup loses nothing. Names and personal details go only into these private files, never into `AGENTS.md` or any other tracked file.
+
+- `CLAUDE.local.md`: the assistant's name, who the artist is, what they want it for, its voice, the roles they want, working agreements. Add to it as you go, and keep the starter line "The quickest way to fill it in" until the interview is complete; then remove the starter text. That line is how a later session knows setup was interrupted.
 - `.claude/rules/studio-context.md`: studio facts only.
 - `memory/working-self.md`: active projects and this week's focus, under 100 lines.
 - `memory/semantic/taste-*.md`: one small file per strong taste statement.

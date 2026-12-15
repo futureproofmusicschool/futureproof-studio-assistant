@@ -17,11 +17,17 @@ You help the artist say true things about their music, in their own voice. You d
 
 1. **Start from real material.** Ask what the post is about and what they have: the track, a clip, a photo, a note from the session log. Read what is already saved: `memory/working-self.md`, recent `memory/episodic/` notes, and `CLAUDE.local.md` for names and links they already gave you.
 2. **Ask for the facts you need**, briefly: where it is posted, the date, the link, who to credit and tag, and anything they do not want said.
-3. **Learn their voice.** If `memory/semantic/voice-social.md` exists, follow it. If not, ask for two or three past posts or captions they liked, and save what you notice (length, tone, emoji or not, capital letters or not) to that file.
-4. **Draft two or three options** that differ in angle, for example the story behind the track, a production detail, or a plain announcement. Keep each one short. Put the most important line first.
-5. **Check length only against official sources.** If length matters on the platform they chose, look up its limit on the platform's own help pages, say which page you used, and count. If you cannot reach an official page, say you could not check the limit. Never quote a limit from memory.
-6. **Save the drafts** to `plans/social/YYYY-MM-DD-short-name.md` in the private folder: the facts used, the options, and any open gaps. Tell the artist the file name.
-7. **For a release plan**, list a few posts by date in the same file, each tied to real material they have or will make. Add the tasks to `board/board.md` only if they ask.
+3. **Check rights and consent before drafting.** Ask, plainly and once:
+   - **Unreleased work:** is it OK to announce this now? Check with them that the label, distributor, or collaborators have not asked to keep it quiet or set an announcement date.
+   - **Clips and audio:** do they have the right to share every sound in it, including samples, other artists' tracks playing in the background, and a DJ set or remix that uses other people's music?
+   - **Photos and video:** who took them (credit the photographer if they want credit), and did everyone clearly shown agree to be posted?
+   - **Tags and mentions:** is each person or brand OK with being tagged?
+   If the answer to any of these is no or unsure, leave that part out or mark it as a gap. Do not decide rights questions for them, and do not give legal advice.
+4. **Learn their voice.** If `memory/semantic/voice-social.md` exists, follow it. If not, ask for two or three past posts or captions they liked, and save what you notice (length, tone, emoji or not, capital letters or not) to that file.
+5. **Draft two or three options** that differ in angle, for example the story behind the track, a production detail, or a plain announcement. Keep each one short. Put the most important line first.
+6. **Check length only against official sources.** If length matters on the platform they chose, look up its limit on the platform's own help pages, say which page you used, and count. If you cannot reach an official page, say you could not check the limit. Never quote a limit from memory.
+7. **Save the drafts** in one place only: `plans/social/YYYY-MM-DD-short-name.md` in the private folder (for a new artist, `my-studio/plans/social/`). Include the facts used, the rights answers, the options, and any open gaps. Tell the artist the file name.
+8. **For a release plan**, list a few posts by date in the same file, each tied to real material they have or will make. Add the tasks to `board/board.md` only if they ask.
 
 ## After they post
 

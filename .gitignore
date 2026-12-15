@@ -8,6 +8,9 @@ node_modules/
 __pycache__/
 *.py[cod]
 
+# ---- The artist's private data folder when it lives inside the checkout. Never commit it. ----
+/my-studio/
+
 # ---- Ignored compatibility links to external student data (scripts/init.sh). ----
 /board
 /memory

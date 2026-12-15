@@ -22,6 +22,7 @@ while IFS= read -r path; do
     outbox/*|instruments/*|reference/*|\
     voice/prompt.md|voice/transcripts|voice/transcripts/*|\
     .claude/rules/studio-context.md|.claude/rules/*.local.md|.claude/skills|.claude/skills/*|\
+    my-studio|my-studio/*|*/my-studio|*/my-studio/*|\
     CLAUDE.local.md|.git-personal-terms|studio-data.local.md|\
     .mcp.json|.codex/config.toml|.agents/mcp_config.json|\
     .env|.env.*|*/.env|*/.env.*)

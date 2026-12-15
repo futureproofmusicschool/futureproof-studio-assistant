@@ -59,9 +59,9 @@ will use it with total confidence.
 
 ## Not tracked in git
 
-Like `instruments/` and `reference/`, the docs themselves live in the external
-student-data directory, and only this README is committed. The ignored `styles/`
-paths in the checkout are compatibility links to that directory.
+Like `instruments/` and `reference/`, the docs themselves live in the private
+data folder, and only this README is committed. If `scripts/init.sh` has run,
+the ignored `styles/` paths in the checkout are links to that directory.
 
 These are the studio's own research: hours of work, and not something this
 public repo publishes on the studio's behalf. **Never commit a style doc.** If

@@ -12,9 +12,11 @@ This file is for the AI. The artist has probably never coded. They made an empty
 
 ## Step 0: Check the download
 
-1. The files must sit directly in this folder: `AGENTS.md`, `START-HERE.md`, `skills/`, `examples/`, and the hidden folder `.claude/`. If they landed in a subfolder (such as `futureproof-studio-assistant-main/`), move everything, hidden files and folders included, up into this folder and remove the empty subfolder.
-2. The app read its instructions before these files existed, so read `AGENTS.md` now. It is the assistant's identity and working rules.
-3. If this folder already has `studio-data.local.md` or `CLAUDE.local.md`, setup was done before. Do not repeat Part 1. Ask what they want to do.
+1. **Download method.** Use the ZIP, not `git clone`: https://github.com/futureproofmusicschool/futureproof-studio-assistant/archive/refs/heads/main.zip. Unpack it (Mac: `ditto -x -k`; Windows PowerShell: `Expand-Archive`). If a `.git` folder came from a clone, tell the artist and ask before removing it, so their own checkpoints start clean.
+2. **Files in the right place.** The files must sit directly in this folder: `AGENTS.md`, `START-HERE.md`, `skills/`, `examples/`, and the hidden folder `.claude/`. If they landed in a subfolder (such as `futureproof-studio-assistant-main/`), move everything, hidden files and folders included, up into this folder, then remove the empty subfolder and the ZIP.
+3. **Empty folder?** If this folder also holds files that are not part of the download (their music, other projects, anything else), stop. Explain that the assistant works best in a new, empty folder of its own, and offer to put the downloaded files there instead. Never move or delete their own files.
+4. **Read the rules.** The app read its instructions before these files existed, so read `AGENTS.md` now. It is the assistant's identity and working rules.
+5. **Set up before?** Find the private folder as "Where the private files are" in `AGENTS.md` describes. If it has a `CLAUDE.local.md` that still holds the starter text (the line "The quickest way to fill it in"), setup was interrupted: skip the steps already done and continue the interview where it stopped. If it holds real content, setup is done: ask what they want to do.
 
 ## Part 1: The core assistant (no installs)
 
@@ -22,16 +24,7 @@ This gives the artist an assistant that remembers them: a name, their studio, th
 
 ### 1. Create the private folder
 
-The artist's notes live in a private folder outside this one, so they stay safe if this folder is updated, replaced, or shared.
-
-Pick the location:
-
-- If the environment variable `STUDIO_ASSISTANT_DATA_DIR` is set, use that.
-- Mac: `~/Library/Application Support/Futureproof Studio Assistant`
-- Windows: `%APPDATA%\Futureproof Studio Assistant` (usually `C:\Users\<name>\AppData\Roaming\Futureproof Studio Assistant`)
-- Linux: `~/.local/share/futureproof-studio-assistant`
-
-Expand it to a full path. Tell the artist in one sentence where their private notes will live.
+For a new artist, the private notes live in a folder called `my-studio` inside this folder. If "Where the private files are" in `AGENTS.md` finds an existing private folder elsewhere, use that one instead and do not create `my-studio`.
 
 Create these inside it. If a file already exists, keep it and never overwrite it: it may hold earlier work.
 
@@ -44,17 +37,9 @@ Create these inside it. If a file already exists, keep it and never overwrite it
 | `workspace.json` | the text `{}` |
 | `plans/`, `instruments/`, `reference/`, `styles/`, `.claude/skills/` | empty folders |
 
-Use your own file tools to read each example and write the copy. That works the same on Mac and Windows. A shell copy is fine too if you know which shell you have.
+Use your own file tools to read each example and write the copy. That works the same on Mac and Windows. From now on, paths such as `memory/` or `board/board.md` in any instruction mean that path inside the private folder.
 
-Then write one file in this folder, `studio-data.local.md`, so every later session can find the private folder:
-
-```markdown
-# Private studio data
-
-data folder: /full/path/to/the/private/folder
-```
-
-Use the real full path. This file is ignored by Git and holds nothing else. From now on, paths such as `memory/` or `board/board.md` in any instruction mean that path inside the private folder (see "Where the private files are" in `AGENTS.md`).
+Tell the artist, in plain words: their private notes live in `my-studio` inside this folder. Git ignores that folder, so checkpoints and anything uploaded to GitHub never include it. To keep it safe, copy it now and then; you can make a dated copy for them whenever they ask.
 
 ### 2. The interview
 
@@ -67,7 +52,7 @@ In three or four short lines, tell the artist what they can now say, for example
 - "Check in" for a quick look at the board and what is next.
 - "Log this session" at the end of studio work, so the next session starts where this one ended.
 - "Remember that I hate long intros" to save a taste note.
-- "Add finish the bass line to my board."
+- "Back up my notes" for a dated copy of `my-studio`.
 
 Then say: next time, open this same folder and start a new chat. The app then loads the assistant's instructions by itself.
 
@@ -90,16 +75,21 @@ If they say yes:
 1. **Check for Node.** Run `node --version`. Version 22 or newer is enough; skip to step 3.
 2. **Install Node.** Download the LTS installer from https://nodejs.org (the official site only), open it, and tell the artist to click through it. On Mac the installer asks for the computer's password in its own window; that is normal. Afterwards, check `node --version` again. If the app cannot find it yet, quit and reopen the app.
 3. **Install the tools.**
-   - **Mac:** run `bash scripts/init.sh` yourself. It installs the tools and links the private folder into this folder at familiar paths. It uses the same private folder you created and never overwrites a file in it. It also copies the Ableton server configs from `examples/mcp/` into place. If the artist skipped Part 2, tell them the app may ask about a server called `AbletonMCP` next time, and that saying no is fine.
-   - **Windows:** run `npm install --prefix tools --no-audit --no-fund`. Do not run `scripts/init.sh`: its links need special Windows permissions, and `studio-data.local.md` already does that job. Wherever an instruction says `bin/studio <command>`, run `node tools/node_modules/tsx/dist/cli.mjs tools/cli.ts <command>` instead, from this folder.
-4. **Check it.** Run `bin/studio help` (Windows: the `node` form above) and confirm it lists commands.
-5. **Concert suggestions only: the Gemini key.** Explain that the key comes from Google at https://aistudio.google.com/apikey, that any usage cost is billed by Google to their account (they can check the limits there), and that the key must never go in the chat. Make sure the file `.env` exists in the private folder with the line `GEMINI_API_KEY=`, then open that file in the computer's text editor (Mac: `open -e "<private folder>/.env"`; Windows: `notepad "<private folder>\.env"`). Ask the artist to paste the key right after the `=`, save, and close the editor. Never read the key back or print the file. Then follow `skills/events/SKILL.md`.
+   - **Mac:** run `bash scripts/init.sh` yourself. It installs the tools, finds the same private folder, never overwrites a file in it, and adds links at familiar paths. It does not switch on Ableton.
+   - **Windows:** run `npm.cmd install --prefix tools --no-audit --no-fund` (use `npm.cmd`, because PowerShell often blocks plain `npm`). Do not run `scripts/init.sh`: its links need special Windows permissions, and the tools find `my-studio` on their own. For every `bin/studio` command, follow the Windows rule under "How this repository works" in `AGENTS.md`.
+4. **Check it.** Run `bin/studio help` (or its Windows form) and confirm it lists commands, and that `bin/studio where` names the private folder.
+5. **Concert suggestions only: the Gemini key.**
+   - Explain that the key comes from Google at https://aistudio.google.com/apikey, that any usage cost is billed by Google to their account (they can check the limits there), and that the key must never go in the chat.
+   - Say how often it is used: by default one scan a day, started in the background when a session opens and the saved picks are more than 24 hours old. After a failed scan it tries again an hour later. The artist can change the normal interval from every 6 hours to once a week. On Mac, an optional background job can also check hourly whether a scan is due.
+   - Check only whether the file `.env` exists in the private folder (`test -e` on Mac, `Test-Path` on Windows). Never open, read, or print it. If it does not exist, create it with the single line `GEMINI_API_KEY=`. If it exists, leave its contents alone.
+   - Open it in the computer's text editor (Mac: `open -e "<private folder>/.env"`; Windows: `notepad "<private folder>\.env"`). Ask the artist to paste the key right after `GEMINI_API_KEY=`, save, and close the editor.
+   - Then follow `skills/events/SKILL.md`.
 
 ## Checkpoints
 
-The artist may learn to say "Save a checkpoint of this project" and "Go back to the last checkpoint". Follow "Checkpoints" in `AGENTS.md`: a checkpoint is a local Git commit in this folder (you set up Git here the first time, with a placeholder name, never their real one), and going back restores the last one after they say yes. Nothing is uploaded.
+The artist may learn to say "Save a checkpoint of this project" and "Go back to the last checkpoint". Follow "Checkpoints" in `AGENTS.md`. A checkpoint is a local Git commit in this folder, made with a placeholder name, never their real one. Going back sets the current changes aside in a way that can be undone; nothing is deleted. Nothing is uploaded.
 
-Tell them plainly, the first time: checkpoints cover this project folder only. Their private notes folder (memory, board, the assistant's name) is outside it, so a checkpoint does not save it and going back does not change it. Offer to copy the private folder to a dated backup folder they choose, whenever they want one.
+Tell them plainly, the first time: checkpoints cover the project files only. `my-studio` is left out on purpose, so a checkpoint does not save their notes and going back does not change them. Offer a dated copy of `my-studio` as their backup.
 
 ## On Windows
 

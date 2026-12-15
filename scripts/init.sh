@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 npm install --prefix tools --no-audit --no-fund
-node scripts/init-data.mjs
+node scripts/init-data.mjs "$@"
 
 if [ -d .git ]; then
   cp scripts/pre-commit-guard.sh .git/hooks/pre-commit

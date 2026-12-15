@@ -6,7 +6,7 @@ database, and no local server.
 
 ## What stays on the computer
 
-In the external private-data directory, outside the checkout:
+In the private data folder (`my-studio/` inside the checkout for new artists, git-ignored and blocked by the pre-commit guard; an existing external folder for earlier users):
 
 - the task board (`board/board.md`);
 - assistant memory, plans, the reference shelf, and instrument and style notes;
